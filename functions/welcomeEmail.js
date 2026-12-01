@@ -6,7 +6,6 @@ const SUBJECT = 'Welcome to actions.life'
 const TEXT_BODY =
   "Hello!\n\n" +
   "Thanks for trying actions.life! It has a difficult learning curve, but it works because you can be confident that everything you want to do can be found on that one page, whether it's a small chore or a long-term project.\n\n" +
-  "I've fully relied on it since 2024, so everything is hopefully well-tested and honed.\n\n" +
   `Here's the long tutorial (5 minutes) if you ever want it: ${TUTORIAL_URL}\n\n` +
   "And you can always just email me if you're having difficulties using the app!\n\n" +
   'Elton'
@@ -14,7 +13,6 @@ const TEXT_BODY =
 const HTML_BODY =
   '<p>Hello!</p>\n' +
   "<p>Thanks for trying actions.life! It has a difficult learning curve, but it works because you can be confident that everything you want to do can be found on that one page, whether it's a small chore or a long-term project.</p>\n" +
-  "<p>I've fully relied on it since 2024, so everything is hopefully well-tested and honed.</p>\n" +
   `<p>Here's the long tutorial (5 minutes) if you ever want it: <a href="${TUTORIAL_URL}">${TUTORIAL_URL}</a></p>\n` +
   "<p>And you can always just email me if you're having difficulties using the app!</p>\n" +
   '<p>Elton</p>'

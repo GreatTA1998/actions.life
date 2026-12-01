@@ -76,12 +76,10 @@ describe('welcomeEmailContent', () => {
       content.textBody,
       "Hello!\n\n" +
       "Thanks for trying actions.life! It has a difficult learning curve, but it works because you can be confident that everything you want to do can be found on that one page, whether it's a small chore or a long-term project.\n\n" +
-      "I've fully relied on it since 2024, so everything is hopefully well-tested and honed.\n\n" +
       `Here's the long tutorial (5 minutes) if you ever want it: ${TUTORIAL_URL}\n\n` +
       "And you can always just email me if you're having difficulties using the app!\n\n" +
       'Elton'
     )
-    assert.match(content.htmlBody, /I've fully relied on it since 2024, so everything is hopefully well-tested and honed\./)
     assert.match(content.htmlBody, new RegExp(`<a href="${TUTORIAL_URL.replace(/[/?]/g, '\\$&')}">${TUTORIAL_URL.replace(/[/?]/g, '\\$&')}</a>`))
     assert.match(content.htmlBody, /Hello!/)
     assert.match(content.htmlBody, /Elton/)
