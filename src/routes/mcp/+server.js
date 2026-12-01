@@ -1,4 +1,4 @@
-import { handleMcp } from '$lib/server/agent.js'
+import { handleMcp } from '$lib/server/mcp/server.js'
 
 export function POST ({ request }) {
   return handleMcp(request)

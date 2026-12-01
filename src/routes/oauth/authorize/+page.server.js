@@ -1,5 +1,5 @@
 import { fail, redirect, isRedirect } from '@sveltejs/kit'
-import { approveConsent } from '$lib/server/agent.js'
+import { approveConsent } from '$lib/server/mcp/oauth.js'
 
 export function load ({ setHeaders }) {
   setHeaders({
