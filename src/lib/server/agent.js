@@ -44,13 +44,17 @@ function signAccessToken (uid) {
   return `${body}.${createHmac('sha256', tokenSecret()).update(body).digest('base64url')}`
 }
 
+function sameString (a, b) {
+  const left = Buffer.from(a)
+  const right = Buffer.from(b)
+  return left.length === right.length && timingSafeEqual(left, right)
+}
+
 function verifyAccessToken (token) {
   const [header, payload, signature] = token.split('.')
   if (!header || !payload || !signature) return null
   const expected = createHmac('sha256', tokenSecret()).update(`${header}.${payload}`).digest('base64url')
-  const left = Buffer.from(signature)
-  const right = Buffer.from(expected)
-  if (left.length !== right.length || !timingSafeEqual(left, right)) return null
+  if (!sameString(signature, expected)) return null
   const claims = JSON.parse(Buffer.from(payload, 'base64url').toString())
   if (!claims.uid || claims.exp < Math.floor(Date.now() / 1000)) return null
   return claims.uid
@@ -92,44 +96,23 @@ function callsTool (body) {
 }
 
 function unauthorized (origin) {
-  return new Response(JSON.stringify({
-    error: 'invalid_token',
-    error_description: 'Authentication required'
-  }), {
+  return Response.json({ error: 'invalid_token', error_description: 'Authentication required' }, {
     status: 401,
-    headers: {
-      'content-type': 'application/json',
-      'WWW-Authenticate': `Bearer error="invalid_token", error_description="Authentication required", resource_metadata="${origin}/.well-known/oauth-protected-resource/mcp", scope="tasks"`
-    }
+    headers: { 'WWW-Authenticate': `Bearer error="invalid_token", error_description="Authentication required", resource_metadata="${origin}/.well-known/oauth-protected-resource/mcp", scope="tasks"` }
   })
 }
 
+// POST only. src/routes/mcp/+server.js exports no GET, so SvelteKit answers it
+// with 405 instead of a stateless SSE stream that would hang until the timeout.
 export async function handleMcp (request) {
-  const origin = new URL(request.url).origin
-  // Stateless JSON transport: GET would wait for an SSE stream and hit the
-  // Vercel 15s timeout. Clients should POST.
-  if (request.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'method_not_allowed' }), {
-      status: 405,
-      headers: { 'content-type': 'application/json', allow: 'POST' }
-    })
-  }
   let body
   try { body = await request.json() }
   catch { return Response.json({ error: 'invalid_request' }, { status: 400 }) }
   const uid = uidFrom(request)
-  if (callsTool(body) && !uid) return unauthorized(origin)
-  return dispatch(request, body, uid)
-}
-
-async function dispatch (request, body, uid) {
-  const mcp = buildServer(uid)
-  const transport = new WebStandardStreamableHTTPServerTransport({
-    sessionIdGenerator: undefined,
-    enableJsonResponse: true
-  })
-  await mcp.connect(transport)
-  return transport.handleRequest(request, body === undefined ? undefined : { parsedBody: body })
+  if (callsTool(body) && !uid) return unauthorized(new URL(request.url).origin)
+  const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })
+  await buildServer(uid).connect(transport)
+  return transport.handleRequest(request, { parsedBody: body })
 }
 
 function buildServer (uid) {
@@ -143,7 +126,7 @@ function buildServer (uid) {
     }
   }
   mcp.registerTool('list_tasks', {
-    description: 'List tasks. With no filters, returns tasks on the list. startDate and endDate are yyyy-MM-dd.',
+    description: 'List tasks. With no filters, returns the open (not done) tasks on the list; onList: true also returns done ones. startDate and endDate are yyyy-MM-dd.',
     inputSchema: { onList: z.boolean().optional(), startDate: z.string().optional(), endDate: z.string().optional() }
   }, bind(listTasks))
   mcp.registerTool('create_task', {
@@ -199,11 +182,11 @@ function present (task) {
   return Object.fromEntries(FIELDS.map(key => [key, task[key]]))
 }
 
+// Round-trips through Date, so 2026-02-30 (which Date rolls to March 2) is refused.
 function isoDate (value) {
-  if (value == null || value === '') return ''
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(new Date(value).getTime())) {
-    throw new Error('startDateISO must be yyyy-MM-dd')
-  }
+  if (!value) return ''
+  const date = new Date(value)
+  if (isNaN(date) || date.toISOString().slice(0, 10) !== value) throw new Error('startDateISO must be yyyy-MM-dd')
   return value
 }
 
@@ -215,8 +198,9 @@ async function listTasks (uid, { onList, startDate, endDate }) {
   if (endDate) query = query.where('startDateISO', '<=', endDate)
   if (!startDate && !endDate) query = query.where('onList', '==', onList ?? true)
   const snap = await query.select(...FIELDS).get()
+  const openOnly = onList == null && !startDate && !endDate
   return snap.docs.map(doc => present({ id: doc.id, ...doc.data() }))
-    .filter(task => onList == null || task.onList === onList)
+    .filter(task => (onList == null || task.onList === onList) && !(openOnly && task.isDone))
 }
 
 // On top of the list, by the same rule as dropping at index 0 in
@@ -331,40 +315,30 @@ export async function approveConsent (fields) {
   if (String(fields.method || '').toUpperCase() !== 'S256' || !fields.challenge) {
     throw oauthError('invalid_request', 'PKCE S256 is required')
   }
-  try {
-    const document = await clientMetadata(fields.clientId)
-    if (!redirectAllowed(fields.redirectUri, document.redirect_uris)) {
-      throw oauthError('invalid_request', 'redirect_uri is not registered for this client')
-    }
-    const db = firestore() // initializes the app getAuth() uses
-    const decoded = await getAuth().verifyIdToken(fields.idToken)
-    if (!decoded.email) throw oauthError('access_denied', 'A Google account email is required')
-    const code = randomBytes(32).toString('base64url')
-    const grant = {
-      uid: decoded.uid,
-      clientId: fields.clientId,
-      redirectUri: fields.redirectUri,
-      challenge: fields.challenge,
-      exp: Date.now() + CODE_MS
-    }
-    await db.collection('agentOauthCodes').doc(code).set(grant)
-    const next = new URL(fields.redirectUri)
-    next.searchParams.set('code', code)
-    if (fields.state) next.searchParams.set('state', fields.state)
-    return next.href
-  } catch (error) {
-    if (error.code && ['invalid_request', 'access_denied', 'server_error', 'invalid_grant', 'unsupported_grant_type'].includes(error.code)) throw error
-    const code = error.code || error.errorInfo?.code || 'server_error'
-    console.error('approveConsent failed', code, error.message)
-    throw oauthError('server_error', `${code}: ${error.message}`)
+  const document = await clientMetadata(fields.clientId)
+  if (!redirectAllowed(fields.redirectUri, document.redirect_uris)) {
+    throw oauthError('invalid_request', 'redirect_uri is not registered for this client')
   }
+  const db = firestore() // initializes the app getAuth() uses
+  const decoded = await getAuth().verifyIdToken(fields.idToken)
+  if (!decoded.email) throw oauthError('access_denied', 'A Google account email is required')
+  const code = randomBytes(32).toString('base64url')
+  const grant = {
+    uid: decoded.uid,
+    clientId: fields.clientId,
+    redirectUri: fields.redirectUri,
+    challenge: fields.challenge,
+    exp: Date.now() + CODE_MS
+  }
+  await db.collection('agentOauthCodes').doc(code).set(grant)
+  const next = new URL(fields.redirectUri)
+  next.searchParams.set('code', code)
+  if (fields.state) next.searchParams.set('state', fields.state)
+  return next.href
 }
 
 function pkce (verifier, challenge) {
-  const expected = createHash('sha256').update(verifier).digest('base64url')
-  const left = Buffer.from(expected)
-  const right = Buffer.from(challenge)
-  return left.length === right.length && timingSafeEqual(left, right)
+  return sameString(createHash('sha256').update(verifier).digest('base64url'), challenge)
 }
 
 async function issueTokens (uid) {
