@@ -1,5 +1,5 @@
 import { json, error } from '@sveltejs/kit'
-import { authorizationServer, protectedResource } from '$lib/server/agent.js'
+import { authorizationServer, protectedResource } from '$lib/server/mcp/oauth.js'
 
 const resources = new Set(['oauth-protected-resource', 'oauth-protected-resource/mcp'])
 
