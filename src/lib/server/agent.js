@@ -6,16 +6,12 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
 import { z } from 'zod'
 
-// FIREBASE_SERVICE_ACCOUNT is the service-account JSON. When it is unset, tasks
-// and OAuth grants stay in memory and verifyIdToken is refused.
-// AGENT_TOKEN_SECRET signs access tokens. When it is unset, a dev constant is
-// used only if FIREBASE_SERVICE_ACCOUNT is also unset, so local runs still work.
-const LOCAL_TOKEN_SECRET = 'actions-life-local-agent'
+// FIREBASE_SERVICE_ACCOUNT is the service-account JSON; AGENT_TOKEN_SECRET signs
+// access tokens. Both are required. For local runs, point FIRESTORE_EMULATOR_HOST
+// at the Firestore emulator.
 const CODE_MS = 5 * 60 * 1000
 const REFRESH_MS = 30 * 24 * 60 * 60 * 1000
 const ACCESS_S = 60 * 60
-
-const memory = { users: new Map(), tasks: new Map() }
 
 // The client app uses the named database `schema-compliant` (src/lib/db/init.js),
 // not `(default)`. Admin writes to the default database return 5 NOT_FOUND.
@@ -23,15 +19,14 @@ const FIRESTORE_DATABASE = 'schema-compliant'
 
 function firestore () {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT
-  if (!raw) return null
+  if (!raw) throw oauthError('server_error', 'FIREBASE_SERVICE_ACCOUNT is not configured')
   if (!getApps().length) initializeApp({ credential: cert(JSON.parse(raw)) })
   return getFirestore(getApps()[0], FIRESTORE_DATABASE)
 }
 
 function tokenSecret () {
-  if (process.env.AGENT_TOKEN_SECRET) return process.env.AGENT_TOKEN_SECRET
-  if (!process.env.FIREBASE_SERVICE_ACCOUNT) return LOCAL_TOKEN_SECRET
-  throw new Error('Set AGENT_TOKEN_SECRET')
+  if (!process.env.AGENT_TOKEN_SECRET) throw new Error('Set AGENT_TOKEN_SECRET')
+  return process.env.AGENT_TOKEN_SECRET
 }
 
 function oauthError (code, message) {
@@ -152,7 +147,7 @@ function buildServer (uid) {
     inputSchema: { onList: z.boolean().optional(), startDate: z.string().optional(), endDate: z.string().optional() }
   }, bind(listTasks))
   mcp.registerTool('create_task', {
-    description: 'Create a root task (no parent). Scheduling in simple mode takes it off the list.',
+    description: 'Create a root task (no parent) at the top of the list. Scheduling in simple mode takes it off the list.',
     inputSchema: taskFields
   }, bind(createTask))
   mcp.registerTool('update_task', {
@@ -178,53 +173,30 @@ const taskFields = z.object({
   parentID: z.string().optional()
 })
 
-function taskMap (uid) {
-  if (!memory.tasks.has(uid)) memory.tasks.set(uid, new Map())
-  return memory.tasks.get(uid)
+const FIELDS = ['id', 'name', 'notes', 'isDone', 'onList', 'startDateISO', 'startTime', 'duration', 'parentID', 'orderValue', 'rootID', 'treeISOs']
+
+function tasks (uid) {
+  return firestore().collection(`users/${uid}/tasks`)
 }
 
 async function loadUser (uid) {
-  if (!firestore()) {
-    if (!memory.users.has(uid)) memory.users.set(uid, { simpleMode: false, maxOrderValue: 10 })
-    return memory.users.get(uid)
-  }
   const snap = await firestore().doc(`users/${uid}`).get()
   if (!snap.exists) throw new Error('No actions.life account for this login')
   return snap.data()
 }
 
-async function allTasks (uid) {
-  if (!firestore()) return [...taskMap(uid).values()]
-  const snap = await firestore().collection(`users/${uid}/tasks`).get()
-  return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }))
-}
-
 async function getTask (uid, id) {
-  const task = (await allTasks(uid)).find(item => item.id === id)
-  if (!task) throw new Error('Task not found')
-  return task
+  const snap = await tasks(uid).doc(id).get()
+  if (!snap.exists) throw new Error('Task not found')
+  return { id: snap.id, ...snap.data() }
 }
 
 async function hasChild (uid, id) {
-  if (!firestore()) return [...taskMap(uid).values()].some(task => task.parentID === id)
-  const snap = await firestore().collection(`users/${uid}/tasks`).where('parentID', '==', id).limit(1).get()
-  return !snap.empty
-}
-
-async function patchTask (uid, id, changes) {
-  if (!Object.keys(changes).length) return
-  if (!firestore()) {
-    const task = taskMap(uid).get(id)
-    if (!task) throw new Error('Task not found')
-    Object.assign(task, changes)
-    return
-  }
-  await firestore().doc(`users/${uid}/tasks/${id}`).update(changes)
+  return !(await tasks(uid).where('parentID', '==', id).limit(1).get()).empty
 }
 
 function present (task) {
-  const { id, name, notes, isDone, onList, startDateISO, startTime, duration, parentID, orderValue, rootID, treeISOs } = task
-  return { id, name, notes, isDone, onList, startDateISO, startTime, duration, parentID, orderValue, rootID, treeISOs }
+  return Object.fromEntries(FIELDS.map(key => [key, task[key]]))
 }
 
 function isoDate (value) {
@@ -235,20 +207,39 @@ function isoDate (value) {
   return value
 }
 
-function randomID () {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
-  let id = ''
-  for (let i = 0; i < 20; i++) id += chars[Math.floor(Math.random() * chars.length)]
-  return id
+// Single-field indexes only: equality on onList, or a range on startDateISO.
+// Both together would need a composite index, so onList is then filtered here.
+async function listTasks (uid, { onList, startDate, endDate }) {
+  let query = tasks(uid)
+  if (startDate) query = query.where('startDateISO', '>=', startDate)
+  if (endDate) query = query.where('startDateISO', '<=', endDate)
+  if (!startDate && !endDate) query = query.where('onList', '==', onList ?? true)
+  const snap = await query.select(...FIELDS).get()
+  return snap.docs.map(doc => present({ id: doc.id, ...doc.data() }))
+    .filter(task => onList == null || task.onList === onList)
 }
 
-function finishCreate (id, draft, user) {
-  const data = { ...draft }
-  if (user.simpleMode && data.startDateISO) data.onList = false
-  const orderValue = (user.maxOrderValue ?? 10) + 1
-  return {
-    ...data,
-    id,
+// On top of the list, by the same rule as dropping at index 0 in
+// DragDropContext.computeOrderValue. The bottom (maxOrderValue) does not move.
+async function createTask (uid, input) {
+  if (input.parentID) throw new Error('Only root tasks can be created')
+  const startDateISO = isoDate(input.startDateISO)
+  const [user, roots] = await Promise.all([
+    loadUser(uid),
+    tasks(uid).where('parentID', '==', '').where('onList', '==', true).select('orderValue').get()
+  ])
+  const first = Math.min(...roots.docs.map(doc => doc.get('orderValue')).filter(Number.isFinite))
+  const ref = tasks(uid).doc()
+  const task = {
+    name: input.name ?? '',
+    duration: input.duration ?? 30,
+    startTime: input.startTime ?? '',
+    timeZone: input.timeZone || 'UTC',
+    startDateISO,
+    notes: input.notes ?? '',
+    isDone: input.isDone ?? false,
+    onList: user.simpleMode && startDateISO ? false : (input.onList ?? true),
+    id: ref.id,
     parentID: '',
     iconURL: '',
     templateID: '',
@@ -258,65 +249,22 @@ function finishCreate (id, draft, user) {
     photoLayout: 'split-view',
     isCollapsed: false,
     tagIDs: [],
-    orderValue,
-    treeISOs: data.startDateISO ? [data.startDateISO] : [],
-    rootID: id
+    orderValue: first === Infinity ? 1 : first > 0 ? first / 1.1 : first - 1,
+    treeISOs: startDateISO ? [startDateISO] : [],
+    rootID: ref.id
   }
-}
-
-async function listTasks (uid, args) {
-  const tasks = await allTasks(uid)
-  return tasks.filter(task => {
-    if (args.onList != null && task.onList !== args.onList) return false
-    if (args.startDate && !(task.startDateISO >= args.startDate)) return false
-    if (args.endDate && !(task.startDateISO <= args.endDate)) return false
-    if (args.onList == null && !args.startDate && !args.endDate && !task.onList) return false
-    return true
-  }).map(present)
-}
-
-async function createTask (uid, input) {
-  if (input.parentID) throw new Error('Only root tasks can be created')
-  const id = randomID()
-  const draft = {
-    name: input.name ?? '',
-    duration: input.duration ?? 30,
-    startTime: input.startTime ?? '',
-    timeZone: input.timeZone || 'UTC',
-    startDateISO: isoDate(input.startDateISO),
-    notes: input.notes ?? '',
-    isDone: input.isDone ?? false,
-    onList: input.onList ?? true
-  }
-  if (!firestore()) {
-    const user = await loadUser(uid)
-    const task = finishCreate(id, draft, user)
-    user.maxOrderValue = task.orderValue
-    taskMap(uid).set(id, task)
-    return present(task)
-  }
-  let saved
-  await firestore().runTransaction(async (tx) => {
-    const ref = firestore().doc(`users/${uid}`)
-    const snap = await tx.get(ref)
-    if (!snap.exists) throw new Error('No actions.life account for this login')
-    const task = finishCreate(id, draft, snap.data())
-    tx.set(firestore().doc(`users/${uid}/tasks/${id}`), task)
-    tx.update(ref, { maxOrderValue: task.orderValue })
-    saved = task
-  })
-  return present(saved)
+  await ref.set(task)
+  return present(task)
 }
 
 async function updateTask (uid, input) {
   if (input.parentID) throw new Error('Changing parent is not supported')
-  const task = await getTask(uid, input.id)
+  const [task, user] = await Promise.all([getTask(uid, input.id), loadUser(uid)])
   const changes = {}
   for (const key of ['name', 'notes', 'isDone', 'onList', 'startTime', 'duration', 'startDateISO', 'timeZone']) {
     if (input[key] !== undefined) changes[key] = input[key]
   }
   if (changes.startDateISO !== undefined) changes.startDateISO = isoDate(changes.startDateISO)
-  const user = await loadUser(uid)
   if (user.simpleMode) {
     if (changes.startDateISO) changes.onList = false
     else if (changes.onList) {
@@ -330,18 +278,17 @@ async function updateTask (uid, input) {
     }
     changes.treeISOs = changes.startDateISO ? [changes.startDateISO] : []
   }
-  await patchTask(uid, task.id, changes)
+  if (Object.keys(changes).length) await tasks(uid).doc(task.id).update(changes)
   return present({ ...task, ...changes })
 }
 
 async function deleteTask (uid, { id }) {
-  const task = await getTask(uid, id)
-  if (await hasChild(uid, id)) throw new Error('Only tasks with no children can be deleted')
+  const [task, childExists] = await Promise.all([getTask(uid, id), hasChild(uid, id)])
+  if (childExists) throw new Error('Only tasks with no children can be deleted')
   if (task.parentID && task.startDateISO) {
     throw new Error('A dated subtask has to be deleted in the app so the calendar dates stay correct')
   }
-  if (!firestore()) taskMap(uid).delete(id)
-  else await firestore().doc(`users/${uid}/tasks/${id}`).delete()
+  await tasks(uid).doc(id).delete()
   return { id, deleted: true }
 }
 
@@ -389,7 +336,7 @@ export async function approveConsent (fields) {
     if (!redirectAllowed(fields.redirectUri, document.redirect_uris)) {
       throw oauthError('invalid_request', 'redirect_uri is not registered for this client')
     }
-    if (!firestore()) throw oauthError('server_error', 'FIREBASE_SERVICE_ACCOUNT is not configured')
+    const db = firestore() // initializes the app getAuth() uses
     const decoded = await getAuth().verifyIdToken(fields.idToken)
     if (!decoded.email) throw oauthError('access_denied', 'A Google account email is required')
     const code = randomBytes(32).toString('base64url')
@@ -400,7 +347,7 @@ export async function approveConsent (fields) {
       challenge: fields.challenge,
       exp: Date.now() + CODE_MS
     }
-    await firestore().collection('agentOauthCodes').doc(code).set(grant)
+    await db.collection('agentOauthCodes').doc(code).set(grant)
     const next = new URL(fields.redirectUri)
     next.searchParams.set('code', code)
     if (fields.state) next.searchParams.set('state', fields.state)
@@ -441,7 +388,7 @@ export async function exchangeToken (form) {
 }
 
 async function takeGrant (collection, id) {
-  if (!id || !firestore()) return null
+  if (!id) return null
   const ref = firestore().collection(collection).doc(id)
   return firestore().runTransaction(async (tx) => {
     const snap = await tx.get(ref)
