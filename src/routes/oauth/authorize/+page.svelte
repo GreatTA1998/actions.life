@@ -45,7 +45,8 @@
   {#if !$authChecked}
     <p class="text-sm">Checking your account…</p>
   {:else if $firebaseAuth?.currentUser?.email}
-    <form method="POST" action="?/allow" onsubmit={allow}>
+    {@const allowAction = `${page.url.pathname}${page.url.search}${page.url.search ? '&' : '?'}/allow`}
+    <form method="POST" action={allowAction} onsubmit={allow}>
       <input type="hidden" name="idToken" value="" />
       <input type="hidden" name="client_id" value={params.get('client_id') || ''} />
       <input type="hidden" name="redirect_uri" value={params.get('redirect_uri') || ''} />

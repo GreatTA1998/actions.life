@@ -17,11 +17,15 @@ const ACCESS_S = 60 * 60
 
 const memory = { users: new Map(), tasks: new Map() }
 
+// The client app uses the named database `schema-compliant` (src/lib/db/init.js),
+// not `(default)`. Admin writes to the default database return 5 NOT_FOUND.
+const FIRESTORE_DATABASE = 'schema-compliant'
+
 function firestore () {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT
   if (!raw) return null
   if (!getApps().length) initializeApp({ credential: cert(JSON.parse(raw)) })
-  return getFirestore()
+  return getFirestore(getApps()[0], FIRESTORE_DATABASE)
 }
 
 function tokenSecret () {
@@ -107,7 +111,14 @@ function unauthorized (origin) {
 
 export async function handleMcp (request) {
   const origin = new URL(request.url).origin
-  if (request.method !== 'POST') return dispatch(request, undefined, uidFrom(request))
+  // Stateless JSON transport: GET would wait for an SSE stream and hit the
+  // Vercel 15s timeout. Clients should POST.
+  if (request.method !== 'POST') {
+    return new Response(JSON.stringify({ error: 'method_not_allowed' }), {
+      status: 405,
+      headers: { 'content-type': 'application/json', allow: 'POST' }
+    })
+  }
   let body
   try { body = await request.json() }
   catch { return Response.json({ error: 'invalid_request' }, { status: 400 }) }
@@ -370,27 +381,36 @@ async function clientMetadata (clientId) {
 }
 
 export async function approveConsent (fields) {
-  if (fields.method !== 'S256' || !fields.challenge) throw oauthError('invalid_request', 'PKCE S256 is required')
-  const document = await clientMetadata(fields.clientId)
-  if (!redirectAllowed(fields.redirectUri, document.redirect_uris)) {
-    throw oauthError('invalid_request', 'redirect_uri is not registered for this client')
+  if (String(fields.method || '').toUpperCase() !== 'S256' || !fields.challenge) {
+    throw oauthError('invalid_request', 'PKCE S256 is required')
   }
-  if (!firestore()) throw oauthError('server_error', 'FIREBASE_SERVICE_ACCOUNT is not configured')
-  const decoded = await getAuth().verifyIdToken(fields.idToken)
-  if (!decoded.email) throw oauthError('access_denied', 'A Google account email is required')
-  const code = randomBytes(32).toString('base64url')
-  const grant = {
-    uid: decoded.uid,
-    clientId: fields.clientId,
-    redirectUri: fields.redirectUri,
-    challenge: fields.challenge,
-    exp: Date.now() + CODE_MS
+  try {
+    const document = await clientMetadata(fields.clientId)
+    if (!redirectAllowed(fields.redirectUri, document.redirect_uris)) {
+      throw oauthError('invalid_request', 'redirect_uri is not registered for this client')
+    }
+    if (!firestore()) throw oauthError('server_error', 'FIREBASE_SERVICE_ACCOUNT is not configured')
+    const decoded = await getAuth().verifyIdToken(fields.idToken)
+    if (!decoded.email) throw oauthError('access_denied', 'A Google account email is required')
+    const code = randomBytes(32).toString('base64url')
+    const grant = {
+      uid: decoded.uid,
+      clientId: fields.clientId,
+      redirectUri: fields.redirectUri,
+      challenge: fields.challenge,
+      exp: Date.now() + CODE_MS
+    }
+    await firestore().collection('agentOauthCodes').doc(code).set(grant)
+    const next = new URL(fields.redirectUri)
+    next.searchParams.set('code', code)
+    if (fields.state) next.searchParams.set('state', fields.state)
+    return next.href
+  } catch (error) {
+    if (error.code && ['invalid_request', 'access_denied', 'server_error', 'invalid_grant', 'unsupported_grant_type'].includes(error.code)) throw error
+    const code = error.code || error.errorInfo?.code || 'server_error'
+    console.error('approveConsent failed', code, error.message)
+    throw oauthError('server_error', `${code}: ${error.message}`)
   }
-  await firestore().collection('agentOauthCodes').doc(code).set(grant)
-  const next = new URL(fields.redirectUri)
-  next.searchParams.set('code', code)
-  if (fields.state) next.searchParams.set('state', fields.state)
-  return next.href
 }
 
 function pkce (verifier, challenge) {
