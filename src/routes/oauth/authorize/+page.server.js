@@ -23,6 +23,7 @@ export const actions = {
       redirect(303, location)
     } catch (error) {
       if (isRedirect(error)) throw error
+      console.error('approveConsent failed', error)
       return fail(400, { message: error.message })
     }
   }
