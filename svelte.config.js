@@ -6,8 +6,7 @@ const config = {
 	preprocess: vitePreprocess({ scss: true }),
 	kit: {
 		adapter: vercel(),
-		// OAuth token posts come from Claude and Grok with no Origin header.
-		// SvelteKit treats a missing Origin on a form POST as cross-site.
+		// agent-mcp: OAuth token posts from Claude/Grok omit Origin; SK treats that as cross-site.
 		csrf: { trustedOrigins: ['*'] }
 	},
 	compilerOptions: {

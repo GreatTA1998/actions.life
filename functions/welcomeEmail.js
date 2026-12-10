@@ -8,8 +8,10 @@ const POSTMARK_API_KEY = defineString('POSTMARK_API_KEY')
 const WELCOME_EMAIL_ENABLED = defineBoolean('WELCOME_EMAIL_ENABLED', { default: false })
 const FROM = 'elton@explanations.io'
 const TUTORIAL = 'https://youtu.be/SmrK_Ni918o?si=a25Cp_DMM52cLErT'
-const TEXT = "Hello!\n\nThanks for trying actions.life! It has a difficult learning curve, but it works because you can be confident that everything you want to do can be found on that one page, whether it's a small chore or a long-term project.\n\nHere's the long tutorial (5 minutes) if you ever want it: " + TUTORIAL + "\n\nAnd you can always just email me if you're having difficulties using the app!\n\nElton"
-const HTML = "<p>Hello!</p>\n<p>Thanks for trying actions.life! It has a difficult learning curve, but it works because you can be confident that everything you want to do can be found on that one page, whether it's a small chore or a long-term project.</p>\n<p>Here's the long tutorial (5 minutes) if you ever want it: <a href=\"" + TUTORIAL + "\">" + TUTORIAL + "</a></p>\n<p>And you can always just email me if you're having difficulties using the app!</p>\n<p>Elton</p>"
+const INTRO = "Thanks for trying actions.life! It has a difficult learning curve, but it works because you can be confident that everything you want to do can be found on that one page, whether it's a small chore or a long-term project."
+const CLOSE = "And you can always just email me if you're having difficulties using the app!"
+const TEXT = `Hello!\n\n${INTRO}\n\nHere's the long tutorial (5 minutes) if you ever want it: ${TUTORIAL}\n\n${CLOSE}\n\nElton`
+const HTML = `<p>Hello!</p>\n<p>${INTRO}</p>\n<p>Here's the long tutorial (5 minutes) if you ever want it: <a href="${TUTORIAL}">${TUTORIAL}</a></p>\n<p>${CLOSE}</p>\n<p>Elton</p>`
 
 // First Google conversion only: email goes from empty to set. Existing
 // accounts already have an email, so later writes do not send. Off until

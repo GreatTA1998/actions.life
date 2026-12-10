@@ -7,6 +7,7 @@ export default {
   server: {
     allowedHosts: ['unwintry-supermorally-irena.ngrok-free.dev'] // for local iOS testing with ngrok
   },
+  // agent-mcp server.js uses the Admin SDK on the server only.
   ssr: {
     external: ['firebase-admin']
   },
