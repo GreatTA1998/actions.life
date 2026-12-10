@@ -90,11 +90,6 @@ function uidFrom (request) {
   try { return verifyAccessToken(token) } catch { return null }
 }
 
-function callsTool (body) {
-  const messages = Array.isArray(body) ? body : [body]
-  return messages.some(message => message?.method === 'tools/call')
-}
-
 function unauthorized (origin) {
   return Response.json({ error: 'invalid_token', error_description: 'Authentication required' }, {
     status: 401,
@@ -109,7 +104,10 @@ export async function handleMcp (request) {
   try { body = await request.json() }
   catch { return Response.json({ error: 'invalid_request' }, { status: 400 }) }
   const uid = uidFrom(request)
-  if (callsTool(body) && !uid) return unauthorized(new URL(request.url).origin)
+  const messages = Array.isArray(body) ? body : [body]
+  if (messages.some(message => message?.method === 'tools/call') && !uid) {
+    return unauthorized(new URL(request.url).origin)
+  }
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })
   await buildServer(uid).connect(transport)
   return transport.handleRequest(request, { parsedBody: body })
@@ -286,16 +284,13 @@ function publicClientId (clientId) {
   return clientId
 }
 
-function loopback (hostname) {
-  return hostname === 'localhost' || hostname === '127.0.0.1'
-}
-
 function redirectAllowed (redirectUri, redirectUris) {
   let requested
   try { requested = new URL(redirectUri) } catch { return false }
   return (redirectUris || []).some(registered => {
     const allowed = new URL(registered)
-    if (loopback(requested.hostname) && requested.hostname === allowed.hostname) {
+    const loopback = requested.hostname === 'localhost' || requested.hostname === '127.0.0.1'
+    if (loopback && requested.hostname === allowed.hostname) {
       return requested.protocol === allowed.protocol && requested.pathname === allowed.pathname
     }
     return requested.href === allowed.href

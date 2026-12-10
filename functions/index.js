@@ -7,5 +7,5 @@ if (admin.apps.length === 0) { // global scope is sometimes preserved ("warm sta
 
 Object.assign(exports, 
   require('./googleCalendar.js'),
-  require('./postmark.js')
+  require('./welcomeEmail.js')
 )

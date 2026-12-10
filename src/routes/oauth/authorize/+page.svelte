@@ -5,6 +5,7 @@
   import { signInAnonymously, getAdditionalUserInfo } from 'firebase/auth'
   import User from '$lib/db/models/User.js'
   import { calendarDensity } from '$lib/utils/constants.js'
+  import { rememberAgentOauthReturn } from '$lib/features/agent-mcp/oauthReturn.js'
 
   let { form } = $props()
 
@@ -23,7 +24,7 @@
   }
 
   async function continueWithGoogle () {
-    sessionStorage.setItem('agent-oauth-return', location.pathname + location.search)
+    rememberAgentOauthReturn()
     if (!$firebaseAuth.currentUser) {
       const result = await signInAnonymously($firebaseAuth)
       if (getAdditionalUserInfo(result).isNewUser) {

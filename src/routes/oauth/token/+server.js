@@ -1,4 +1,4 @@
-import { exchangeToken } from '$lib/server/agent.js'
+import { exchangeToken } from '$lib/features/agent-mcp/server.js'
 
 export async function POST ({ request }) {
   try {
