@@ -8,7 +8,6 @@
   import Footer from './components/Footer.svelte'
   import GoogleLoginButton from './components/GoogleLoginButton.svelte'
   import LangBubble from '$lib/components/LangBubble.svelte'
-  import LangControl from '$lib/components/LangControl.svelte'
   import { t, ui } from '$lib/lang.svelte.js'
   import { authChecked, authUser, initialDataReady } from '$lib/store'
   import { fade } from 'svelte/transition'
@@ -84,25 +83,5 @@
 
   <Footer />
 
-  <nav class="landing-lang-nav">
-    <LangControl />
-  </nav>
   <LangBubble />
 </div>
-
-<style>
-  .landing-lang-nav {
-    position: fixed;
-    z-index: 30;
-    right: 12px;
-    bottom: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    padding: 4px;
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.85);
-    box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.1);
-  }
-</style>

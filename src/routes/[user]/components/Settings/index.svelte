@@ -14,6 +14,7 @@
   import { exportBtn } from '$lib/styles/reused.module.css'
   import { signOut } from 'firebase/auth'
   import { user, firebaseAuth } from '$lib/store'
+  import { ui, setLang, t, SUPPORTED } from '$lib/lang.svelte.js'
   import { getContext } from 'svelte'
 
   const { User } = getContext('app')
@@ -37,6 +38,11 @@
       <div class="flex w-fit gap-1 rounded-lg border border-solid border-black/5 bg-black/5 p-1">
         {#each [['scheduleEnabled', 'Schedule'], ['repeatEnabled', 'Repeat'], ['photoEnabled', 'Photo']] as [key, label] (key)}
           <button onclick={() => User.update({ [key]: $user[key] === false })} class={['rounded-md px-3 py-1 text-sm font-medium', $user[key] !== false ? 'bg-white text-gray-700 core-shadow cast-shadow' : 'text-gray-400']}>{label}</button>
+        {/each}
+      </div>
+      <div class="flex w-fit gap-1 rounded-lg border border-solid border-black/5 bg-black/5 p-1">
+        {#each SUPPORTED as tag (tag)}
+          <button onclick={() => setLang(tag, { source: 'user' })} class={['rounded-md px-3 py-1 text-sm font-medium', ui.lang === tag ? 'bg-white text-gray-700 core-shadow cast-shadow' : 'text-gray-400']}>{t(`lang.${tag}`, ui.lang)}</button>
         {/each}
       </div>
       <ModeSettings />
