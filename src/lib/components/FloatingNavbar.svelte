@@ -1,7 +1,6 @@
 <script>
   import { activeView, user } from '$lib/store'
   import { jumpToToday } from '/src/routes/[user]/components/Calendar/autoScrolling.js'
-  import LangControl from '$lib/components/LangControl.svelte'
   import MsSettings from 'virtual:icons/material-symbols/settings'
   import MsPhotoCameraBackOutline from 'virtual:icons/material-symbols/photo-camera-back-outline'
   import MsRepeat from 'virtual:icons/material-symbols/repeat'
@@ -22,37 +21,35 @@
 </script>
 
 <div class="floating-navbar {position}">
-  <button onclick={() => to('SETTINGS')} class:active={$activeView === 'SETTINGS'}>
+  <button onclick={() => to('SETTINGS')} class={{ active: $activeView === 'SETTINGS' }}>
     <MsSettings style="font-size: {iconSize}"/>
   </button>
 
-  <button onclick={onCalClick} class="logo" class:active={$activeView === 'CALENDAR'}>
+  <button onclick={onCalClick} class={['logo', { active: $activeView === 'CALENDAR' }]}>
     {#if $user.unread || true}
-      <img src="/leaf-2-no-bg.avif" class="size-[40px]" />
+      <img src="/leaf-2-no-bg.avif" class="size-[40px]" alt="" />
     {:else}
-      <img src="/logo-no-bg.png" class="size-[28px]" />
+      <img src="/logo-no-bg.png" class="size-[28px]" alt="" />
     {/if}
   </button>
 
   {#if $user.scheduleEnabled !== false}
-    <button onclick={() => to('SCHEDULE')} class:active={$activeView === 'SCHEDULE'}>
+    <button onclick={() => to('SCHEDULE')} class={{ active: $activeView === 'SCHEDULE' }}>
       <MsScheduleOutline style="font-size: {iconSize}"/>
     </button>
   {/if}
 
   {#if $user.repeatEnabled !== false}
-    <button onclick={() => to('ROUTINES')} class:active={$activeView === 'ROUTINES'}>
+    <button onclick={() => to('ROUTINES')} class={{ active: $activeView === 'ROUTINES' }}>
       <MsRepeat style="font-size: {iconSize}"/>
     </button>
   {/if}
 
   {#if $user.photoEnabled !== false}
-    <button onclick={() => to('PHOTOS')} class:active={$activeView === 'PHOTOS'}>
+    <button onclick={() => to('PHOTOS')} class={{ active: $activeView === 'PHOTOS' }}>
       <MsPhotoCameraBackOutline style="font-size: {iconSize}"/>
     </button>
   {/if}
-
-  <LangControl />
 </div>
 
 <style>
@@ -107,13 +104,6 @@
     & .logo {
       padding: 0 8px;
     }
-
-    & :global([data-lang-control] .trigger) {
-      width: 40px;
-      height: 40px;
-      min-height: 40px;
-      border-radius: calc(var(--navbar-radius) - var(--desktop-padding));
-    }
   }
 
   .right {
@@ -127,13 +117,6 @@
     
     & .logo {
       padding: 4px 0;
-    }
-
-    & :global([data-lang-control] .trigger) {
-      width: 32px;
-      min-height: 48px;
-      height: auto;
-      border-radius: calc(var(--navbar-radius) - var(--mobile-padding));
     }
   }
 

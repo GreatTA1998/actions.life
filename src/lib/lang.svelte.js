@@ -34,7 +34,6 @@ const S = {
   'footer.terms': ['Terms', '利用規約'],
   'bubble.switched': ['Page switched to {lang}', 'ページを{lang}に切り替えました'],
   'bubble.revert': ['Revert to English', '英語に戻す'],
-  'nav.lang': ['Language', '言語'],
   'lang.en': ['English', 'English'],
   'lang.ja': ['日本語', '日本語']
 }
