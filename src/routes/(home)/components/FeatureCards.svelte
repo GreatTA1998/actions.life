@@ -3,11 +3,12 @@
   import CreateClickDemo from './CreateClickDemo.svelte'
   import DragTasksDemo from './DragTasksDemo.svelte'
   import ConnectDemo from './ConnectDemo.svelte'
+  import { t, ui } from '$lib/lang.svelte.js'
 
   const cards = [
-    { id: 'create', title: 'Click to create tasks' },
-    { id: 'drag', title: 'Drag to move and schedule' },
-    { id: 'connect', title: 'Customize and integrate', still: true }
+    { id: 'create', key: 'home.card.create' },
+    { id: 'drag', key: 'home.card.drag' },
+    { id: 'connect', key: 'home.card.connect', still: true }
   ]
 
   let full = $state({ create: false, drag: false, connect: false })
@@ -56,11 +57,11 @@
     {#each cards as card, i (card.id)}
       <div {@attach watch(card.id)} class="w-max max-w-full">
         {#if card.id === 'create'}
-          <CreateClickDemo title={card.title} play={mode === 'run' && cursor === i} visible={full[card.id]} onend={() => finish(card.id)} />
+          <CreateClickDemo title={t(card.key, ui.lang)} play={mode === 'run' && cursor === i} visible={full[card.id]} onend={() => finish(card.id)} />
         {:else if card.id === 'drag'}
-          <DragTasksDemo title={card.title} play={mode === 'run' && cursor === i} visible={full[card.id]} onend={() => finish(card.id)} />
+          <DragTasksDemo title={t(card.key, ui.lang)} play={mode === 'run' && cursor === i} visible={full[card.id]} onend={() => finish(card.id)} />
         {:else}
-          <ConnectDemo title={card.title} />
+          <ConnectDemo title={t(card.key, ui.lang)} />
         {/if}
       </div>
     {/each}

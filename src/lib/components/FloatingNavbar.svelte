@@ -1,6 +1,7 @@
 <script>
   import { activeView, user } from '$lib/store'
   import { jumpToToday } from '/src/routes/[user]/components/Calendar/autoScrolling.js'
+  import LangControl from '$lib/components/LangControl.svelte'
   import MsHouseOutline from 'virtual:icons/material-symbols/house-outline'
   import MsPhotoCameraBackOutline from 'virtual:icons/material-symbols/photo-camera-back-outline'
   import MsRepeat from 'virtual:icons/material-symbols/repeat'
@@ -44,6 +45,8 @@
   <button onclick={() => to('PHOTOS')} class:active={$activeView === 'PHOTOS'}>
     <MsPhotoCameraBackOutline style="font-size: {iconSize}"/>
   </button>
+
+  <LangControl />
 </div>
 
 <style>
@@ -85,7 +88,7 @@
   }
 
   .bottom {
-    & button {
+    & > button {
       border-radius: calc(var(--navbar-radius) - var(--desktop-padding));
       flex-direction: row;
       width: 40px;
@@ -98,10 +101,17 @@
     & .logo {
       padding: 0 8px;
     }
+
+    & :global([data-lang-control] .trigger) {
+      width: 40px;
+      height: 40px;
+      min-height: 40px;
+      border-radius: calc(var(--navbar-radius) - var(--desktop-padding));
+    }
   }
 
   .right {
-    & button {
+    & > button {
       border-radius: calc(var(--navbar-radius) - var(--mobile-padding));
       flex-direction: column;
       width: 32px;
@@ -111,6 +121,13 @@
     
     & .logo {
       padding: 4px 0;
+    }
+
+    & :global([data-lang-control] .trigger) {
+      width: 32px;
+      min-height: 48px;
+      height: auto;
+      border-radius: calc(var(--navbar-radius) - var(--mobile-padding));
     }
   }
 
