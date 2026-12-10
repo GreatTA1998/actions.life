@@ -1,6 +1,7 @@
 <script>
   import GoogleLogo from '$lib/components/GoogleLogo.svelte'
   import { requestGoogleSignIn } from '$lib/features/google-calendar/GIS.js'
+  import { t, ui } from '$lib/lang.svelte.js'
 </script>
 
 <button
@@ -10,5 +11,5 @@
   <span class="size-3.5 shrink-0">
     <GoogleLogo />
   </span>
-  Continue with Google
+  {t('home.google', ui.lang)}
 </button>
