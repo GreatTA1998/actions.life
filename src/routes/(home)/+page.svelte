@@ -1,6 +1,7 @@
 <script>
   import UserAppInstance from '$lib/components/UserAppInstance.svelte'
   import FeatureCards from './components/FeatureCards.svelte'
+  import TutorialVideo from './components/TutorialVideo.svelte'
   import AnonymousContext from './AnonymousContext.svelte'
   import MacbookDisplay from './components/MacbookDisplay.svelte'
   import PhoneDisplay from './components/PhoneDisplay.svelte'
@@ -54,6 +55,8 @@
     <div class="mx-auto mt-28 flex w-max max-w-full min-w-0 flex-col">
       <FeatureCards />
     </div>
+
+    <TutorialVideo />
 
     {#snippet simulatedApp ()}
       <div class="relative size-full">
