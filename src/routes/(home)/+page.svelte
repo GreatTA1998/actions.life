@@ -30,7 +30,7 @@
         The zone of reliable execution
       </h1>
       <p class="mt-4 mb-0 max-w-[56ch] text-pretty text-lg leading-[1.45] text-gray-500">
-        See the full picture of your commitments, with reminders, events and projects all displayed on the same page
+        See the full picture of your commitments. Reminders, events and projects all on one page.
       </p>
       <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
         <GoogleLoginButton />
