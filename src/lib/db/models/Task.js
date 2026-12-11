@@ -1,4 +1,3 @@
-import { z } from 'zod'
 import { releaseImage, maintainOrderValue, getFirestoreDoc, getFirestoreCollection } from '$lib/db/helpers.js'
 import { get } from 'svelte/store'
 import { user, showUndoSnackbar } from '$lib/store'
@@ -11,38 +10,10 @@ import { maintainTreeISOs, updateEntireTree, handleTreeISOsForDeletion, getSubtr
 import { playSound } from '$lib/features/audio.js'
 import { randomID } from '$lib/utils/core.js'
 import { nodesByParent } from '$lib/db/tree.ts'
+import { taskSchema } from './taskSchema.js'
 
 const Task = {
-  schema: z.object({
-    name: z.string().default(''),
-    duration: z.number().default(30),
-    parentID: z.string().default(''),
-    startTime: z.string().default(''),
-    startDateISO: z.string().default('')
-      .refine(isValidISODate, {
-        message: 'startDateISO is not in proper yyyy-MM-dd format'
-      })
-    ,
-    iconURL: z.string().default(''),
-    timeZone: z.string().default(Intl.DateTimeFormat().resolvedOptions().timeZone),
-    notes: z.string().default(''),
-    templateID: z.string().default(''),
-    isDone: z.boolean().default(false),
-    imageDownloadURL: z.string().default(''),
-    imageFullPath: z.string().default(''),
-    childrenLayout: z.string().default('normal'), // 'normal' (renaming to 'list' but requires proper migration) or 'timeline'
-    photoLayout: z.string().default('split-view'), // 'full-photo' or 'split-view' (legacy term)
-    isCollapsed: z.boolean().default(false),
-    tagIDs: z.array(z.string()).default([]),
-
-    onList: z.boolean(), // now mandatory
-    
-    // maintained fields
-    orderValue: z.number(),
-    dayHeaderOrderValue: z.number().optional(), // untimed order within one day; absent sorts as orderValue
-    treeISOs: z.array(z.string()), 
-    rootID: z.string() 
-  }),
+  schema: taskSchema,
 
   async create ({ id = randomID(), data }) {
     const batch = writeBatch(db)
@@ -224,14 +195,6 @@ async function instantiate ({ node, id, parentID, rootID, templateID, onList, me
     })
   }
   return result
-}
-
-function isValidISODate (dateStr) {
-  if (dateStr === '') return true
-  const isoFormatRegex = /^\d{4}-\d{2}-\d{2}$/
-  if (!isoFormatRegex.test(dateStr)) return false
-  const date = new Date(dateStr)
-  return !isNaN(date.getTime())
 }
 
 export default Task
