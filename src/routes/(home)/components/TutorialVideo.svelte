@@ -1,20 +1,27 @@
 <script>
-  import { t, ui } from '$lib/lang.svelte.js'
+  const ID = '8023clBAWKJVnN024ccjV2KZgOq1gVXotRnhzTBQOb2Rg'
+  let Player = $state(null)
+
+  function lazy (node) {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      io.disconnect()
+      import('./MuxPlayer.svelte').then(m => Player = m.default)
+    }, { rootMargin: '200px' })
+    io.observe(node)
+    return () => io.disconnect()
+  }
 </script>
 
-<section class="mx-auto mt-28 w-full max-w-3xl text-center">
-  <h2 class="m-0 text-lg font-medium leading-snug tracking-[-0.02em] text-gray-600">
-    {t('home.tutorial', ui.lang)}
-  </h2>
-  <div class="relative mt-6 aspect-video w-full overflow-hidden">
-    <iframe
-      class="absolute inset-0 size-full border-0"
-      src="https://www.youtube-nocookie.com/embed/SmrK_Ni918o"
-      title="actions.life in-depth tutorial"
+<section {@attach lazy} class="mx-auto mt-28 w-full max-w-3xl">
+  {#if Player}
+    <Player playbackID={ID} title="actions.life in-depth tutorial" />
+  {:else}
+    <img
+      class="aspect-video w-full rounded-2xl object-cover"
+      src="https://image.mux.com/{ID}/thumbnail.webp?width=1200"
+      alt=""
       loading="lazy"
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-      referrerpolicy="strict-origin-when-cross-origin"
-      allowfullscreen
-    ></iframe>
-  </div>
+    />
+  {/if}
 </section>
