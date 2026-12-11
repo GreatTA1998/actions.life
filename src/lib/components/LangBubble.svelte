@@ -7,7 +7,7 @@
 
 {#if ui.ready && ui.notice === 'pending'}
   <div
-    class="fixed right-3 bottom-3 z-40 w-[min(20rem,calc(100vw-24px))] rounded-xl border border-black/10 bg-white p-3 pragmatic-shadow"
+    class="fixed right-[12px] bottom-[12px] z-40 w-[min(20rem,calc(100vw-24px))] rounded-xl border border-black/10 bg-white p-3 pragmatic-shadow"
     role="status"
   >
     <p class="mb-2.5 text-[0.9375rem] leading-snug text-gray-700">
