@@ -290,11 +290,8 @@ function redirectAllowed (redirectUri, redirectUris) {
 
 async function clientMetadata (clientId) {
   let document
-  try {
-    document = JSON.parse((await fetchPublicHttps(clientId)).toString())
-  } catch (error) {
-    throw oauthError(error.code || 'invalid_request', error.message)
-  }
+  try { document = JSON.parse((await fetchPublicHttps(clientId)).toString()) }
+  catch (error) { throw oauthError(error.code || 'invalid_request', error.message) }
   if (document.client_id !== clientId) throw oauthError('invalid_request', 'client_id does not match its metadata')
   return document
 }
@@ -303,9 +300,8 @@ export async function approveConsent (fields) {
   if (String(fields.method || '').toUpperCase() !== 'S256' || !fields.challenge) {
     throw oauthError('invalid_request', 'PKCE S256 is required')
   }
-  // Verify the Firebase ID token before any outbound client_id fetch.
   const db = firestore() // initializes the app getAuth() uses
-  const decoded = await getAuth().verifyIdToken(fields.idToken)
+  const decoded = await getAuth().verifyIdToken(fields.idToken) // before any client_id fetch
   if (!decoded.email) throw oauthError('access_denied', 'A Google account email is required')
   const document = await clientMetadata(fields.clientId)
   if (!redirectAllowed(fields.redirectUri, document.redirect_uris)) {
