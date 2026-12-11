@@ -34,7 +34,6 @@
     <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
       <a href="mailto:elton@actions.life" class={item}>elton@actions.life</a>
       <a href="tel:+15032503868" class={[item, 'tabular-nums']}>US 503 250 3868</a>
-      <a href="tel:+818049192027" class={[item, 'tabular-nums']}>JP 080 4919 2027</a>
       <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-sm leading-none text-gray-500">
         <span class={['size-1 shrink-0 rounded-full', canCall ? 'bg-blue-500' : 'bg-red-500']}></span>
         {canCall ? t('footer.inOffice', ui.lang) : t('footer.outOffice', ui.lang)}
