@@ -8,7 +8,7 @@
   import { titleFS } from '$lib/styles/reused.module.css'
   import { headerHeight, isCompact, calColumnWidth, timestampsColumnWidth, calHeaderClip } from './store.js'
   import { getContext } from 'svelte'
-  import { DateTime } from 'luxon'
+  import { ui } from '$lib/lang.svelte.js'
 
   const { treesByDate } = getContext('app')
   const { activateInput } = getContext('popover-input')
@@ -21,8 +21,9 @@
   let { dt } = $props()
 
   let ISODate = $derived(dt.toFormat('yyyy-MM-dd'))
-  let dropzoneID = $derived('header: ' + dt.toFormat('yyyy-MM-dd'))
-  let anchorID = $derived(`--day-header-${dt.toFormat('yyyy-MM-dd')}`)
+  let dropzoneID = $derived('header: ' + ISODate)
+  let anchorID = $derived(`--day-header-${ISODate}`)
+  let weekday = $derived(dt.setLocale(ui.lang).toFormat('ccc'))
 </script>
 
 <div 
@@ -52,8 +53,8 @@
   }}
 >
   <div class="text-md flex justify-center items-center gap-x-1 select-none">
-    <div>{DateTime.fromISO(ISODate).toFormat('ccc')}</div>
-    <div>{DateTime.fromISO(ISODate).toFormat('dd')}</div>
+    <div>{weekday}</div>
+    <div>{dt.toFormat('dd')}</div>
   </div>
 
   {#if $treesByDate[ISODate]}

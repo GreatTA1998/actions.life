@@ -14,11 +14,12 @@
   import { exportBtn } from '$lib/styles/reused.module.css'
   import { signOut } from 'firebase/auth'
   import { user, firebaseAuth } from '$lib/store'
-  import { ui, setLang, t, SUPPORTED } from '$lib/lang.svelte.js'
+  import { ui, setLang, t, orderedLangs } from '$lib/lang.svelte.js'
   import { NAV_FEATURES } from '$lib/navFeatures.js'
   import { getContext } from 'svelte'
 
   const { User } = getContext('app')
+  const langs = orderedLangs()
 
   async function handleLogoClick() {
     await signOut($firebaseAuth)
@@ -37,7 +38,7 @@
       <div class="flex flex-wrap items-center gap-3">
         <ColorSettings />
         <div class="flex w-fit rounded-lg border border-solid border-black/5 bg-black/5">
-          {#each SUPPORTED as tag (tag)}
+          {#each langs as tag (tag)}
             <button onclick={() => setLang(tag, { source: 'user' })} class={['rounded-md px-4 py-1 text-sm font-medium text-gray-600', ui.lang === tag && 'bg-white core-shadow cast-shadow']}>{t(`lang.${tag}`, ui.lang)}</button>
           {/each}
         </div>

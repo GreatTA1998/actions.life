@@ -8,6 +8,7 @@
   import DoodleIcon from '$lib/components/DoodleIcon.svelte'
   import SimpleToggle from '$lib/components/SimpleToggle.svelte'
   import { WIDTHS } from '$lib/utils/constants.js'
+  import { ui } from '$lib/lang.svelte.js'
 
   const { User } = getContext('app')
   const { openTaskPopup } = getContext('task-popup')
@@ -202,8 +203,9 @@
                 selectedDate.hasSame(day.date, 'day') ? 'text-[var(--primary-color)]' : 'text-[#444]'
               ]}
               >
-                <span class="uppercase mr-1">{day.date.toFormat('cccc')}</span>
-                <span>{day.date.toFormat('MMM d')}</span>
+                {@const loc = day.date.setLocale(ui.lang)}
+                <span class="uppercase mr-1">{loc.toFormat('cccc')}</span>
+                <span>{loc.toFormat('MMM d')}</span>
               </div>
           
                 <div class="flex items-center flex-wrap gap-1 px-2">
