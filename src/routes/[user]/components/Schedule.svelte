@@ -195,6 +195,7 @@
     <div {onscroll} bind:this={scrollContainer} class="flex-1 overflow-y-auto scroll-smooth pb-[80px]" >
       {#each loadedDays as day (day.dateISO)}
         {@const isoTasks = $user.hideRoutines ? day.tasks.filter(t => !t.templateID) : day.tasks}
+        {@const locDate = day.date.setLocale(ui.lang)}
         <div class="day-section" id="day-{day.dateISO}">
           {#if isoTasks.length > 0}
             <div class="flex flex-col gap-y-1 py-4">
@@ -203,9 +204,8 @@
                 selectedDate.hasSame(day.date, 'day') ? 'text-[var(--primary-color)]' : 'text-[#444]'
               ]}
               >
-                {@const loc = day.date.setLocale(ui.lang)}
-                <span class="uppercase mr-1">{loc.toFormat('cccc')}</span>
-                <span>{loc.toFormat('MMM d')}</span>
+                <span class="uppercase mr-1">{locDate.toFormat('cccc')}</span>
+                <span>{locDate.toFormat('MMM d')}</span>
               </div>
           
                 <div class="flex items-center flex-wrap gap-1 px-2">
