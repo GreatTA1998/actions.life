@@ -205,7 +205,7 @@
               ]}
               >
                 <span class="uppercase mr-1">{locDate.toFormat('cccc')}</span>
-                <span>{locDate.toFormat('MMM d')}</span>
+                <span>{locDate.toLocaleString({ month: 'short', day: 'numeric' })}</span>
               </div>
           
                 <div class="flex items-center flex-wrap gap-1 px-2">
