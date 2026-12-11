@@ -1,5 +1,7 @@
 <script>
-  import { ui, t, langLabel, setLang, revertToEnglish, SUPPORTED } from '$lib/lang.svelte.js'
+  import { ui, t, setLang, revertToEnglish, orderedLangs } from '$lib/lang.svelte.js'
+
+  const langs = orderedLangs()
 
   function pick (tag) {
     setLang(tag, { source: 'user' })
@@ -9,10 +11,10 @@
 {#if ui.ready && ui.notice === 'pending'}
   <div class="lang-bubble" role="status">
     <p>
-      {t('bubble.switched', ui.lang, { lang: langLabel(ui.lang, ui.lang) })}
+      {t('bubble.switched', ui.lang, { lang: t(`lang.${ui.lang}`, ui.lang) })}
     </p>
     <div class="picks">
-      {#each SUPPORTED as tag (tag)}
+      {#each langs as tag (tag)}
         <button type="button" class={{ on: ui.lang === tag }} onclick={() => pick(tag)}>
           {t(`lang.${tag}`, ui.lang)}
         </button>
