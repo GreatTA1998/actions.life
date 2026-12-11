@@ -6,8 +6,6 @@
   import MsInfoOutline from 'virtual:icons/material-symbols/info-outline'
 
   const { User } = getContext('app')
-
-  let isSimple = $derived($user.simpleMode)
 </script>
 
 <div class="flex items-center gap-x-2">
@@ -16,7 +14,7 @@
       { value: true, label: 'Simple' },
       { value: false, label: 'Structured' }
     ]}
-    value={isSimple}
+    value={$user.simpleMode}
     onchange={(simpleMode) => User.update({ simpleMode })}
   />
 

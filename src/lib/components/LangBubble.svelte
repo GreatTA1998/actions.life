@@ -3,10 +3,6 @@
   import SegmentedSwitch from '$lib/components/SegmentedSwitch.svelte'
 
   const langs = orderedLangs()
-
-  function pick (tag) {
-    setLang(tag, { source: 'user' })
-  }
 </script>
 
 {#if ui.ready && ui.notice === 'pending'}
@@ -14,13 +10,11 @@
     <p class="mb-2.5 text-[0.9375rem] leading-snug text-gray-700">
       {t('bubble.switched', ui.lang, { lang: t(`lang.${ui.lang}`, ui.lang) })}
     </p>
-    <div class="mb-2">
-      <SegmentedSwitch
-        options={langs.map(tag => ({ value: tag, label: t(`lang.${tag}`, ui.lang) }))}
-        value={ui.lang}
-        onchange={pick}
-      />
-    </div>
+    <SegmentedSwitch
+      options={langs.map(tag => ({ value: tag, label: t(`lang.${tag}`, ui.lang) }))}
+      value={ui.lang}
+      onchange={(tag) => setLang(tag, { source: 'user' })}
+    />
     <button
       type="button"
       class="mt-2 w-full rounded-md bg-black/5 px-2 py-2.5 text-sm font-semibold text-gray-700"
