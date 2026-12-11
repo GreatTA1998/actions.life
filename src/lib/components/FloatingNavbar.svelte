@@ -1,11 +1,9 @@
 <script>
   import { activeView, user } from '$lib/store'
   import { jumpToToday } from '/src/routes/[user]/components/Calendar/autoScrolling.js'
+  import { NAV_FEATURES } from '$lib/navFeatures.js'
   import MsSettings from 'virtual:icons/material-symbols/settings'
-  import MsPhotoCameraBackOutline from 'virtual:icons/material-symbols/photo-camera-back-outline'
-  import MsRepeat from 'virtual:icons/material-symbols/repeat'
-  import MsScheduleOutline from 'virtual:icons/material-symbols/schedule-outline'
-   
+
   let { position = 'right' } = $props() // or 'bottom'
 
   let iconSize = $derived(`${position === 'bottom' ? 24 : 20}px`)
@@ -33,23 +31,13 @@
     {/if}
   </button>
 
-  {#if $user.scheduleEnabled !== false}
-    <button onclick={() => to('SCHEDULE')} class={{ active: $activeView === 'SCHEDULE' }}>
-      <MsScheduleOutline style="font-size: {iconSize}"/>
-    </button>
-  {/if}
-
-  {#if $user.repeatEnabled !== false}
-    <button onclick={() => to('ROUTINES')} class={{ active: $activeView === 'ROUTINES' }}>
-      <MsRepeat style="font-size: {iconSize}"/>
-    </button>
-  {/if}
-
-  {#if $user.photoEnabled !== false}
-    <button onclick={() => to('PHOTOS')} class={{ active: $activeView === 'PHOTOS' }}>
-      <MsPhotoCameraBackOutline style="font-size: {iconSize}"/>
-    </button>
-  {/if}
+  {#each NAV_FEATURES as { key, view, Icon } (key)}
+    {#if $user[key] !== false}
+      <button onclick={() => to(view)} class={{ active: $activeView === view }}>
+        <Icon style="font-size: {iconSize}"/>
+      </button>
+    {/if}
+  {/each}
 </div>
 
 <style>
