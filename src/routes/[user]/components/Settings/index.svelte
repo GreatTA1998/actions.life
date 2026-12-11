@@ -11,6 +11,7 @@
   import AddAccount from '$lib/features/google-calendar/AddAccount.svelte'
   import GCalDashboard from '$lib/features/google-calendar/GCalDashboard.svelte'
   import GithubButton from '$lib/components/GithubButton.svelte'
+  import SegmentedSwitch from '$lib/components/SegmentedSwitch.svelte'
   import { exportBtn } from '$lib/styles/reused.module.css'
   import { signOut } from 'firebase/auth'
   import { user, firebaseAuth } from '$lib/store'
@@ -37,11 +38,11 @@
       <h2>App</h2>
       <div class="flex flex-wrap items-center gap-3">
         <ColorSettings />
-        <div class="flex w-fit rounded-lg border border-solid border-black/5 bg-black/5">
-          {#each langs as tag (tag)}
-            <button onclick={() => setLang(tag, { source: 'user' })} class={['rounded-md px-4 py-1 text-sm font-medium text-gray-600', ui.lang === tag && 'bg-white core-shadow cast-shadow']}>{t(`lang.${tag}`, ui.lang)}</button>
-          {/each}
-        </div>
+        <SegmentedSwitch
+          options={langs.map(tag => ({ value: tag, label: t(`lang.${tag}`, ui.lang) }))}
+          value={ui.lang}
+          onchange={(tag) => setLang(tag, { source: 'user' })}
+        />
       </div>
       <ModeSettings />
       <FontScaleSettings />
