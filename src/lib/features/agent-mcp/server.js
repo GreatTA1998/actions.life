@@ -5,6 +5,7 @@ import { getFirestore } from 'firebase-admin/firestore'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
 import { z } from 'zod'
+import { fetchPublicHttps } from './public-https.js'
 
 // FIREBASE_SERVICE_ACCOUNT is the service-account JSON; AGENT_TOKEN_SECRET signs
 // access tokens. Both are required. For local runs, point FIRESTORE_EMULATOR_HOST
@@ -274,16 +275,6 @@ async function deleteTask (uid, { id }) {
   return { id, deleted: true }
 }
 
-function publicClientId (clientId) {
-  let url
-  try { url = new URL(clientId) } catch { throw oauthError('invalid_request', 'client_id must be a URL') }
-  if (url.protocol !== 'https:') throw oauthError('invalid_request', 'client_id must be an https URL')
-  if (/^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(url.hostname) || url.hostname.endsWith('.local')) {
-    throw oauthError('invalid_request', 'client_id host is not public')
-  }
-  return clientId
-}
-
 function redirectAllowed (redirectUri, redirectUris) {
   let requested
   try { requested = new URL(redirectUri) } catch { return false }
@@ -298,10 +289,9 @@ function redirectAllowed (redirectUri, redirectUris) {
 }
 
 async function clientMetadata (clientId) {
-  publicClientId(clientId)
-  const response = await fetch(clientId, { redirect: 'error', signal: AbortSignal.timeout(5000) })
-  if (!response.ok) throw oauthError('invalid_request', 'Client metadata was not available')
-  const document = await response.json()
+  let document
+  try { document = JSON.parse((await fetchPublicHttps(clientId)).toString()) }
+  catch (error) { throw oauthError(error.code || 'invalid_request', error.message) }
   if (document.client_id !== clientId) throw oauthError('invalid_request', 'client_id does not match its metadata')
   return document
 }
@@ -310,13 +300,13 @@ export async function approveConsent (fields) {
   if (String(fields.method || '').toUpperCase() !== 'S256' || !fields.challenge) {
     throw oauthError('invalid_request', 'PKCE S256 is required')
   }
+  const db = firestore() // initializes the app getAuth() uses
+  const decoded = await getAuth().verifyIdToken(fields.idToken) // before any client_id fetch
+  if (!decoded.email) throw oauthError('access_denied', 'A Google account email is required')
   const document = await clientMetadata(fields.clientId)
   if (!redirectAllowed(fields.redirectUri, document.redirect_uris)) {
     throw oauthError('invalid_request', 'redirect_uri is not registered for this client')
   }
-  const db = firestore() // initializes the app getAuth() uses
-  const decoded = await getAuth().verifyIdToken(fields.idToken)
-  if (!decoded.email) throw oauthError('access_denied', 'A Google account email is required')
   const code = randomBytes(32).toString('base64url')
   const grant = {
     uid: decoded.uid,
