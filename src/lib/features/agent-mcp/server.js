@@ -5,6 +5,13 @@ import { getFirestore } from 'firebase-admin/firestore'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
 import { z } from 'zod'
+import {
+  assertIsoDate,
+  mcpDefaultTimeZone,
+  mcpTaskFields,
+  MCP_TASK_FIELDS,
+  taskSchema
+} from '$lib/db/models/taskSchema.js'
 import { fetchPublicHttps } from './public-https.js'
 
 // FIREBASE_SERVICE_ACCOUNT is the service-account JSON; AGENT_TOKEN_SECRET signs
@@ -130,11 +137,11 @@ function buildServer (uid) {
   }, bind(listTasks))
   mcp.registerTool('create_task', {
     description: 'Create a root task (no parent) at the top of the list. Scheduling in simple mode takes it off the list.',
-    inputSchema: taskFields
+    inputSchema: mcpTaskFields
   }, bind(createTask))
   mcp.registerTool('update_task', {
     description: 'Update a task by id. A date change is only allowed on a root task with no children. simpleMode matches the app.',
-    inputSchema: { id: z.string(), ...taskFields.shape }
+    inputSchema: { id: z.string(), ...mcpTaskFields.shape }
   }, bind(updateTask))
   mcp.registerTool('delete_task', {
     description: 'Delete one task by id. Refuses when it has children or is a dated subtask.',
@@ -142,20 +149,6 @@ function buildServer (uid) {
   }, bind(deleteTask))
   return mcp
 }
-
-const taskFields = z.object({
-  name: z.string().optional(),
-  notes: z.string().optional(),
-  duration: z.number().optional(),
-  startDateISO: z.string().optional(),
-  startTime: z.string().optional(),
-  timeZone: z.string().optional(),
-  onList: z.boolean().optional(),
-  isDone: z.boolean().optional(),
-  parentID: z.string().optional()
-})
-
-const FIELDS = ['id', 'name', 'notes', 'isDone', 'onList', 'startDateISO', 'startTime', 'duration', 'parentID', 'orderValue', 'rootID', 'treeISOs']
 
 function tasks (uid) {
   return firestore().collection(`users/${uid}/tasks`)
@@ -178,15 +171,7 @@ async function hasChild (uid, id) {
 }
 
 function present (task) {
-  return Object.fromEntries(FIELDS.map(key => [key, task[key]]))
-}
-
-// Round-trips through Date, so 2026-02-30 (which Date rolls to March 2) is refused.
-function isoDate (value) {
-  if (!value) return ''
-  const date = new Date(value)
-  if (isNaN(date) || date.toISOString().slice(0, 10) !== value) throw new Error('startDateISO must be yyyy-MM-dd')
-  return value
+  return Object.fromEntries(MCP_TASK_FIELDS.map(key => [key, task[key]]))
 }
 
 // Single-field indexes only: equality on onList, or a range on startDateISO.
@@ -196,7 +181,7 @@ async function listTasks (uid, { onList, startDate, endDate }) {
   if (startDate) query = query.where('startDateISO', '>=', startDate)
   if (endDate) query = query.where('startDateISO', '<=', endDate)
   if (!startDate && !endDate) query = query.where('onList', '==', onList ?? true)
-  const snap = await query.select(...FIELDS).get()
+  const snap = await query.select(...MCP_TASK_FIELDS).get()
   const openOnly = onList == null && !startDate && !endDate
   return snap.docs.map(doc => present({ id: doc.id, ...doc.data() }))
     .filter(task => (onList == null || task.onList === onList) && !(openOnly && task.isDone))
@@ -206,7 +191,7 @@ async function listTasks (uid, { onList, startDate, endDate }) {
 // DragDropContext.computeOrderValue. The bottom (maxOrderValue) does not move.
 async function createTask (uid, input) {
   if (input.parentID) throw new Error('Only root tasks can be created')
-  const startDateISO = isoDate(input.startDateISO)
+  const startDateISO = assertIsoDate(input.startDateISO)
   const [user, roots] = await Promise.all([
     loadUser(uid),
     tasks(uid).where('parentID', '==', '').where('onList', '==', true).select('orderValue').get()
@@ -214,27 +199,17 @@ async function createTask (uid, input) {
   const first = Math.min(...roots.docs.map(doc => doc.get('orderValue')).filter(Number.isFinite))
   const ref = tasks(uid).doc()
   const task = {
-    name: input.name ?? '',
-    duration: input.duration ?? 30,
-    startTime: input.startTime ?? '',
-    timeZone: input.timeZone || 'UTC',
-    startDateISO,
-    notes: input.notes ?? '',
-    isDone: input.isDone ?? false,
-    onList: user.simpleMode && startDateISO ? false : (input.onList ?? true),
-    id: ref.id,
-    parentID: '',
-    iconURL: '',
-    templateID: '',
-    imageDownloadURL: '',
-    imageFullPath: '',
-    childrenLayout: 'normal',
-    photoLayout: 'split-view',
-    isCollapsed: false,
-    tagIDs: [],
-    orderValue: first === Infinity ? 1 : first > 0 ? first / 1.1 : first - 1,
-    treeISOs: startDateISO ? [startDateISO] : [],
-    rootID: ref.id
+    ...taskSchema.parse({
+      ...input,
+      parentID: '',
+      startDateISO,
+      timeZone: mcpDefaultTimeZone(input.timeZone, user.timeZone),
+      onList: user.simpleMode && startDateISO ? false : (input.onList ?? true),
+      orderValue: first === Infinity ? 1 : first > 0 ? first / 1.1 : first - 1,
+      treeISOs: startDateISO ? [startDateISO] : [],
+      rootID: ref.id
+    }),
+    id: ref.id
   }
   await ref.set(task)
   return present(task)
@@ -247,7 +222,7 @@ async function updateTask (uid, input) {
   for (const key of ['name', 'notes', 'isDone', 'onList', 'startTime', 'duration', 'startDateISO', 'timeZone']) {
     if (input[key] !== undefined) changes[key] = input[key]
   }
-  if (changes.startDateISO !== undefined) changes.startDateISO = isoDate(changes.startDateISO)
+  if (changes.startDateISO !== undefined) changes.startDateISO = assertIsoDate(changes.startDateISO)
   if (user.simpleMode) {
     if (changes.startDateISO) changes.onList = false
     else if (changes.onList) {
