@@ -28,8 +28,6 @@
   let statusMessage = $state('')
 
   const settingsGroup = 'shrink-0 flex flex-col gap-y-4 p-[16px] bg-[var(--navbar-bg-color)]'
-  const chipRow = 'flex w-fit gap-1 rounded-lg border border-solid border-black/5 bg-black/5 p-1'
-  const chip = (on) => ['rounded-md px-3 py-1 text-sm font-medium', on ? 'bg-white text-gray-700 core-shadow cast-shadow' : 'text-gray-400']
 </script>
 
 <div class="flex h-full flex-col overflow-y-auto bg-[rgb(235,235,235)]">
@@ -37,12 +35,12 @@
     <div class={settingsGroup}>
       <h2>App</h2>
       <div class="flex flex-wrap items-center gap-3">
-        <div class={chipRow}>
+        <ColorSettings />
+        <div class="flex w-fit rounded-lg border border-solid border-black/5 bg-black/5">
           {#each SUPPORTED as tag (tag)}
-            <button onclick={() => setLang(tag, { source: 'user' })} class={chip(ui.lang === tag)}>{t(`lang.${tag}`, ui.lang)}</button>
+            <button onclick={() => setLang(tag, { source: 'user' })} class={['rounded-md px-4 py-1 text-sm font-medium text-gray-600', ui.lang === tag && 'bg-white core-shadow cast-shadow']}>{t(`lang.${tag}`, ui.lang)}</button>
           {/each}
         </div>
-        <ColorSettings />
       </div>
       <ModeSettings />
       <FontScaleSettings />
