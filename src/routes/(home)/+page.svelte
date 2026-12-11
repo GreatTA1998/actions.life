@@ -25,7 +25,7 @@
   })
 </script>
 
-<div class="relative flex min-h-screen flex-col pb-20">
+<div class="relative flex min-h-screen flex-col">
 
   <div class="relative z-1 mx-auto flex w-full flex-col px-[clamp(1.25rem,5vw,2.5rem)]">
     <div class="flex flex-col items-center pt-[8rem] text-center">
