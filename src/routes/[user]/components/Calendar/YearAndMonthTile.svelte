@@ -10,7 +10,7 @@
   } = $props()
 
   let currentDT = $derived(viewportLeft ? originDT.plus({ days: viewportLeft }) : originDT)
-  let monthLabel = $derived(currentDT.setLocale(ui.lang).toFormat($isCompact ? 'M' : 'LLL'))
+  let monthLabel = $derived($isCompact ? currentDT.toFormat('M') : currentDT.setLocale(ui.lang).toLocaleString({ month: 'short' }))
 </script>
 
 <div 

@@ -1,5 +1,5 @@
 <script>
-  import { DateTime } from 'luxon'
+  import { DateTime, Info } from 'luxon'
   import PopoverMenu from '$lib/components/PopoverMenu.svelte'
   import { ui } from '$lib/lang.svelte.js'
 
@@ -9,10 +9,8 @@
   } = $props()
 
   let selectedYear = $derived(dt.year)
-  let monthName = $derived(dt.setLocale(ui.lang).toFormat('MMMM'))
-  let monthOpts = $derived(
-    Array.from({ length: 12 }, (_, i) => DateTime.fromObject({ month: i + 1 }).setLocale(ui.lang).toFormat('LLLL'))
-  )
+  let monthOpts = $derived(Info.months('long', { locale: ui.lang }))
+  let monthName = $derived(monthOpts[dt.month - 1])
 
   function handleYearInput (e) {
     const val = parseInt(e.target.value)
