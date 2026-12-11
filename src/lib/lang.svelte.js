@@ -31,7 +31,6 @@ const S = {
   'home.card.create': ['Click to create tasks', 'クリックしてタスクを作成', '點一下就能建立任務'],
   'home.card.drag': ['Drag to move and schedule', 'ドラッグして移動・予定を入れる', '拖曳來移動並排程'],
   'home.card.connect': ['Customize and integrate', 'カスタムと連携', '自訂與整合'],
-  'home.tutorial': ['In-depth tutorial', '詳しいチュートリアル', '深入教學'],
   'footer.inOffice': ['In Tokyo office', '東京オフィス対応中', '東京辦公室服務中'],
   'footer.outOffice': ['Out of office', 'オフィス時間外', '非辦公時間'],
   'footer.localTime': ['local time', '現地時間', '當地時間'],
