@@ -1,6 +1,7 @@
 <script>
   import { isCompact, timestampsColumnWidth } from './store.js'
   import { HEIGHTS } from '$lib/utils/constants.js'
+  import { ui } from '$lib/lang.svelte.js'
 
   let {
     viewportLeft,
@@ -9,6 +10,7 @@
   } = $props()
 
   let currentDT = $derived(viewportLeft ? originDT.plus({ days: viewportLeft }) : originDT)
+  let monthLabel = $derived($isCompact ? currentDT.toFormat('M') : currentDT.setLocale(ui.lang).toLocaleString({ month: 'short' }))
 </script>
 
 <div 
@@ -28,7 +30,7 @@
     style:margin-top={$isCompact ? '' : `${HEIGHTS.ROOT_DROPZONE}rem`}
   >
     <div class="uppercase">
-      {currentDT.toFormat(!$isCompact ? 'LLL' : 'M')}
+      {monthLabel}
     </div>
     {#if !$isCompact}
       <div>

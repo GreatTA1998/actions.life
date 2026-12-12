@@ -1,6 +1,7 @@
 <script>
-  import { DateTime } from 'luxon'
+  import { DateTime, Info } from 'luxon'
   import PopoverMenu from '$lib/components/PopoverMenu.svelte'
+  import { ui } from '$lib/lang.svelte.js'
 
   let {
     dt = DateTime.now(),
@@ -8,7 +9,8 @@
   } = $props()
 
   let selectedYear = $derived(dt.year)
-  let monthName = $derived(dt.toFormat('MMMM'))
+  let monthOpts = $derived(Info.months('long', { locale: ui.lang }))
+  let monthName = $derived(monthOpts[dt.month - 1])
 
   function handleYearInput (e) {
     const val = parseInt(e.target.value)
@@ -31,15 +33,15 @@
       
       {#snippet content ({ close })}
         <div class="grid flex-col gap-y-2 py-1 px-1">
-          {#each Array.from({ length: 12 }, (_, i) => i + 1) as m}
-            <button style:font-weight={dt.month === m ? '600' : '400'} 
+          {#each monthOpts as label, i (i)}
+            <button style:font-weight={dt.month === i + 1 ? '600' : '400'} 
               onclick={() => { 
-                onChange(dt.set({ month: m }))
+                onChange(dt.set({ month: i + 1 }))
                 close()
               }}
               class="py-1 px-1 rounded"
             >
-              {DateTime.fromObject({ month: m }).toFormat('LLLL')}
+              {label}
             </button>
           {/each}
         </div>

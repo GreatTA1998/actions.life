@@ -14,6 +14,7 @@
   import { firebaseAuth, loggedIn, user } from '$lib/store'
   import { page } from '$app/state'
   import { goto } from '$app/navigation'
+  import { consumeAgentOauthReturn } from '$lib/features/agent-mcp/oauthReturn.js'
 
   onMount(handleOAuthRedirect)
 
@@ -33,13 +34,13 @@
         GCalAccount.create(email, id, tokens)
       ])
       await unlinkDemoGoogleCalendarAccount(result.user.uid, id)
-      goto('/' + result.user.uid)
+      goto(consumeAgentOauthReturn('/' + result.user.uid))
       loggedIn.set(true)
       setupCalendarsOfAccount(tokens.refresh_token, id)
     } catch (error) { // returning user
       if (error.code === AuthErrorCodes.CREDENTIAL_ALREADY_IN_USE) {
         const result = await signInWithCredential($firebaseAuth, credential)
-        goto('/' + result.user.uid)
+        goto(consumeAgentOauthReturn('/' + result.user.uid))
         loggedIn.set(true)
       } 
       else throw error

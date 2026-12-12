@@ -6,6 +6,8 @@ const config = {
 	preprocess: vitePreprocess({ scss: true }),
 	kit: {
 		adapter: vercel(),
+		// agent-mcp: OAuth token posts from Claude/Grok omit Origin; SK treats that as cross-site.
+		csrf: { trustedOrigins: ['*'] }
 	},
 	compilerOptions: {
 		warningFilter: (warning) => {

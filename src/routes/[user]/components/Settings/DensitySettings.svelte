@@ -2,20 +2,21 @@
   import { user } from '$lib/store'
   import { getContext } from 'svelte'
   import { calendarDensity } from '$lib/utils/constants.js'
+  import SegmentedSwitch from '$lib/components/SegmentedSwitch.svelte'
 
   const { User } = getContext('app')
+
+  const densityKey = $derived(
+    Object.entries(calendarDensity).find(([, d]) => d.pixelsPerHour === $user.pixelsPerHour)?.[0]
+  )
+  const densityOptions = Object.entries(calendarDensity).map(([key]) => ({
+    value: key,
+    label: key[0].toUpperCase() + key.slice(1)
+  }))
 </script>
 
-<div class="flex w-fit bg-black/5 border border-solid border-black/5 rounded-lg">
-  {#each Object.entries(calendarDensity) as [key, { pixelsPerHour, calColumnWidth }] (key)}
-    <button
-      onclick={() => User.update({ pixelsPerHour, calColumnWidth })}
-      class={[
-        'capitalize text-gray-600 font-medium py-1 px-4 rounded-md text-sm',
-        $user.pixelsPerHour === pixelsPerHour && 'bg-white core-shadow cast-shadow'
-      ]}
-    >
-      {key}
-    </button>
-  {/each}
-</div>
+<SegmentedSwitch
+  options={densityOptions}
+  value={densityKey}
+  onchange={(key) => User.update(calendarDensity[key])}
+/>

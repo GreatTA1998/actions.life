@@ -79,7 +79,12 @@ export function createCalendarService ({ treesByDate, treesByID }) {
     return Array.from(forest.values())
   }
 
-  return { setupCalListener }
+  function stopCalListeners () {
+    for (const unsubscribe of Object.values(listeners)) unsubscribe()
+    for (const key of Object.keys(listeners)) delete listeners[key]
+  }
+
+  return { setupCalListener, stopCalListeners }
 }
 
 // Pure helpers — no dependency on instance state

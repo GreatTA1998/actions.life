@@ -1,11 +1,9 @@
 <script>
   import { activeView, user } from '$lib/store'
   import { jumpToToday } from '/src/routes/[user]/components/Calendar/autoScrolling.js'
-  import MsHouseOutline from 'virtual:icons/material-symbols/house-outline'
-  import MsPhotoCameraBackOutline from 'virtual:icons/material-symbols/photo-camera-back-outline'
-  import MsRepeat from 'virtual:icons/material-symbols/repeat'
-  import MsScheduleOutline from 'virtual:icons/material-symbols/schedule-outline'
-   
+  import { NAV_FEATURES } from '$lib/navFeatures.js'
+  import MsSettings from 'virtual:icons/material-symbols/settings'
+
   let { position = 'right' } = $props() // or 'bottom'
 
   let iconSize = $derived(`${position === 'bottom' ? 24 : 20}px`)
@@ -21,29 +19,25 @@
 </script>
 
 <div class="floating-navbar {position}">
-  <button onclick={() => to('SETTINGS')} class="logo" class:active={$activeView === 'SETTINGS'}>
+  <button onclick={() => to('SETTINGS')} class={{ active: $activeView === 'SETTINGS' }}>
+    <MsSettings style="font-size: {iconSize}"/>
+  </button>
+
+  <button onclick={onCalClick} class={['logo', { active: $activeView === 'CALENDAR' }]}>
     {#if $user.unread || true}
-      <img src="/leaf-2-no-bg.avif" class="size-[40px]" />
+      <img src="/leaf-2-no-bg.avif" class="size-[40px]" alt="" />
     {:else}
-      <img src="/logo-no-bg.png" class="size-[28px]" />
+      <img src="/logo-no-bg.png" class="size-[28px]" alt="" />
     {/if}
   </button>
 
-  <button onclick={onCalClick} class:active={$activeView === 'CALENDAR'}>
-    <MsHouseOutline style="font-size: {iconSize}"/>
-  </button>
-
-  <button onclick={() => to('SCHEDULE')} class:active={$activeView === 'SCHEDULE'}>
-    <MsScheduleOutline style="font-size: {iconSize}"/>
-  </button>
-
-  <button onclick={() => to('ROUTINES')} class:active={$activeView === 'ROUTINES'}>
-    <MsRepeat style="font-size: {iconSize}"/>
-  </button>
-
-  <button onclick={() => to('PHOTOS')} class:active={$activeView === 'PHOTOS'}>
-    <MsPhotoCameraBackOutline style="font-size: {iconSize}"/>
-  </button>
+  {#each NAV_FEATURES as { key, view, Icon } (key)}
+    {#if $user[key] !== false}
+      <button onclick={() => to(view)} class={{ active: $activeView === view }}>
+        <Icon style="font-size: {iconSize}"/>
+      </button>
+    {/if}
+  {/each}
 </div>
 
 <style>
@@ -85,7 +79,7 @@
   }
 
   .bottom {
-    & button {
+    & > button {
       border-radius: calc(var(--navbar-radius) - var(--desktop-padding));
       flex-direction: row;
       width: 40px;
@@ -101,7 +95,7 @@
   }
 
   .right {
-    & button {
+    & > button {
       border-radius: calc(var(--navbar-radius) - var(--mobile-padding));
       flex-direction: column;
       width: 32px;

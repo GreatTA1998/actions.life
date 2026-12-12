@@ -11,9 +11,16 @@
   import AddAccount from '$lib/features/google-calendar/AddAccount.svelte'
   import GCalDashboard from '$lib/features/google-calendar/GCalDashboard.svelte'
   import GithubButton from '$lib/components/GithubButton.svelte'
-  import MslLogout from 'virtual:icons/material-symbols-light/logout'
+  import SegmentedSwitch from '$lib/components/SegmentedSwitch.svelte'
+  import { exportBtn } from '$lib/styles/reused.module.css'
   import { signOut } from 'firebase/auth'
-  import { firebaseAuth } from '$lib/store'
+  import { user, firebaseAuth } from '$lib/store'
+  import { ui, setLang, t, orderedLangs } from '$lib/lang.svelte.js'
+  import { NAV_FEATURES } from '$lib/navFeatures.js'
+  import { getContext } from 'svelte'
+
+  const { User } = getContext('app')
+  const langs = orderedLangs()
 
   async function handleLogoClick() {
     await signOut($firebaseAuth)
@@ -25,33 +32,39 @@
   const settingsGroup = 'shrink-0 flex flex-col gap-y-4 p-[16px] bg-[var(--navbar-bg-color)]'
 </script>
 
-<div class="flex flex-col h-full overflow-y-auto bg-[rgb(235,235,235)]"> 
+<div class="flex h-full flex-col overflow-y-auto bg-[rgb(235,235,235)]">
   <div class="flex flex-col gap-3">
     <div class={settingsGroup}>
-      <div class="flex gap-x-3 items-center">
-        <h2>App</h2>
+      <h2>App</h2>
+      <div class="flex flex-wrap items-center gap-3">
+        <ColorSettings />
+        <SegmentedSwitch
+          options={langs.map(tag => ({ value: tag, label: t(`lang.${tag}`, ui.lang) }))}
+          value={ui.lang}
+          onchange={(tag) => setLang(tag, { source: 'user' })}
+        />
       </div>
       <ModeSettings />
-      
       <FontScaleSettings />
-
-      <ColorSettings />
     </div>
-  
+
     <div class={settingsGroup}>
-      <div class="flex flex-col gap-y-6">
+      <h2>Calendar</h2>
+      <DensitySettings />
+      <GridlineSettings />
+      <AddAccount />
+      <GCalDashboard />
+    </div>
 
-        <div class="flex gap-x-3 items-center">
-          <h2>Calendar</h2>
-        </div>
-
-        <DensitySettings />
-      
-        <GridlineSettings />
-
-        <AddAccount />
-        
-        <GCalDashboard />
+    <div class={settingsGroup}>
+      <h2>Features</h2>
+      <div class="flex flex-wrap gap-2">
+        {#each NAV_FEATURES as { key, label, Icon } (key)}
+          <button onclick={() => User.update({ [key]: $user[key] === false })} class={['inline-flex items-center gap-1.5 rounded-md border border-solid border-black/5 px-3 py-1.5 text-sm font-medium', $user[key] !== false ? 'bg-white text-gray-700 core-shadow cast-shadow' : 'bg-black/5 text-gray-400']}>
+            <Icon style="font-size: 1.25rem" />
+            {label}
+          </button>
+        {/each}
       </div>
     </div>
 
@@ -68,11 +81,8 @@
     <div class={settingsGroup}>
       <div class="flex items-center gap-x-3">
         <h2>Data</h2>
-        <span class="text-sm text-[var(--success-color)]">
-          {statusMessage}
-        </span>
+        <span class="text-sm text-[var(--success-color)]">{statusMessage}</span>
       </div>
-
       <DataExport onFinish={message => statusMessage = message}/>
     </div>
 
@@ -81,13 +91,9 @@
       <CommunityChat />
     </div>
 
-    <div class="flex items-center justify-end py-6">
+    <div class="flex shrink-0 items-center gap-3 p-[16px] pb-24">
       <GithubButton />
-  
-      <button onclick={handleLogoClick} class="flex items-center gap-1.5 text-[#6b6b6b] font-medium py-1.5 px-3">
-        <MslLogout style="font-size: 1.4rem;"/>
-        <span>Sign out</span>
-      </button>
+      <button class={exportBtn} onclick={handleLogoClick}>Sign out</button>
     </div>
   </div>
 </div>

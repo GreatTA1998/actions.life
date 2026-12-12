@@ -11,13 +11,13 @@
   import { getAllGCalEvents } from '$lib/features/google-calendar/gcal.js'
   import { jumpToToday } from './autoScrolling.js'
   import { trackHeight } from '$lib/utils/svelteActions.js'
-  import { onMount, getContext } from 'svelte'
+  import { onMount, onDestroy, getContext } from 'svelte'
   import { googleEventsByDate } from '$lib/store'
 
   const { scrollCalRect } = getContext('drag-drop')
   const { treesByDate, treesByID } = getContext('app')
   
-  const { setupCalListener } = createCalendarService({ treesByDate, treesByID })
+  const { setupCalListener, stopCalListeners } = createCalendarService({ treesByDate, treesByID })
 
   const c = 4 // for "cushion"
   const COLUMN_WIDTH = $calColumnWidth
@@ -40,7 +40,7 @@
   $: if (viewportRight >= triggerRight) addFutureListener()
   $: if (viewportLeft <= triggerLeft) addPastListener()
 
-  onMount(async () => {
+  onMount(() => {
     setupCalListener(
       originDT.plus({ days: viewportLeft - 2*c }),
       originDT.plus({ days: viewportRight + 2*c })
@@ -58,6 +58,8 @@
       originDT.plus({ days: viewportRight + 2*c })
     )
   })
+
+  onDestroy(stopCalListeners)
 
   function addFutureListener () {
     setupCalListener(

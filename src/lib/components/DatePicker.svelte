@@ -1,6 +1,7 @@
 <script>
-  import { DateTime } from 'luxon'
+  import { DateTime, Info } from 'luxon'
   import MonthYearMenus from './MonthYearMenus.svelte'
+  import { ui } from '$lib/lang.svelte.js'
 
   let {
     valueDT = null,
@@ -10,6 +11,7 @@
   } = $props()
 
   let visibleMonthDT = $derived(valueDT ?? DateTime.now())
+  let weekdays = $derived(Info.weekdays('short', { locale: ui.lang }))
 
   let days = $derived.by(() => {
     const grid = []
@@ -41,13 +43,13 @@
   }} />
 
   <div class="grid grid-cols-7 gap-1">
-    {#each ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] as day}
+    {#each weekdays as day, i (i)}
       <div class="text-center text-neutral-700 text-[12px] font-medium">{day}</div>
     {/each}
   </div>
 
   <div class="grid grid-cols-7 gap-1">
-    {#each days as dayDT, i}
+    {#each days as dayDT, i (dayDT.toISODate())}
       <button onclick={() => selectDate(dayDT)}
         style:grid-column-start={i === 0 ? dayDT.weekday : ''}
         class={[
