@@ -8,7 +8,7 @@
   import { titleFS } from '$lib/styles/reused.module.css'
   import { headerHeight, isCompact, calColumnWidth, timestampsColumnWidth, calHeaderClip } from './store.js'
   import { getContext } from 'svelte'
-  import { ui } from '$lib/lang.svelte.js'
+  import { ui } from '$lib/lang.svelte.ts'
 
   const { treesByDate } = getContext('app')
   const { activateInput } = getContext('popover-input')

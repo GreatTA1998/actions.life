@@ -1,5 +1,5 @@
 <script>
-  import { ui, t, setLang, revertToEnglish, orderedLangs } from '$lib/lang.svelte.js'
+  import { ui, t, setLang, revertToEnglish, orderedLangs } from '$lib/lang.svelte.ts'
   import SegmentedSwitch from '$lib/components/SegmentedSwitch.svelte'
 
   const langs = orderedLangs()

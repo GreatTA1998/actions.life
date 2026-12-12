@@ -1,7 +1,7 @@
 <script>
   import { DateTime, Info } from 'luxon'
   import PopoverMenu from '$lib/components/PopoverMenu.svelte'
-  import { ui } from '$lib/lang.svelte.js'
+  import { ui } from '$lib/lang.svelte.ts'
 
   let {
     dt = DateTime.now(),

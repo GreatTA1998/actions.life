@@ -3,7 +3,7 @@
   import { createSubscriber } from 'svelte/reactivity'
   import SiGithub from 'virtual:icons/simple-icons/github'
   import SiYoutube from 'virtual:icons/simple-icons/youtube'
-  import { t, ui } from '$lib/lang.svelte.js'
+  import { t, ui } from '$lib/lang.svelte.ts'
 
   const ZONE = 'Asia/Tokyo'
   const CALL_FROM = 9

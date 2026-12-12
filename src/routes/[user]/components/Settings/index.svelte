@@ -15,8 +15,8 @@
   import { exportBtn } from '$lib/styles/reused.module.css'
   import { signOut } from 'firebase/auth'
   import { user, firebaseAuth } from '$lib/store'
-  import { ui, setLang, t, orderedLangs } from '$lib/lang.svelte.js'
-  import { NAV_FEATURES } from '$lib/navFeatures.js'
+  import { ui, setLang, t, orderedLangs } from '$lib/lang.svelte.ts'
+  import { NAV_FEATURES } from '$lib/components/FloatingNavbar.svelte'
   import { getContext } from 'svelte'
 
   const { User } = getContext('app')

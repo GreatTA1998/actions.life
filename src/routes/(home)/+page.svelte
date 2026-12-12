@@ -8,7 +8,7 @@
   import Footer from './components/Footer.svelte'
   import GoogleLoginButton from './components/GoogleLoginButton.svelte'
   import LangBubble from '$lib/components/LangBubble.svelte'
-  import { t, ui } from '$lib/lang.svelte.js'
+  import { t, ui } from '$lib/lang.svelte.ts'
   import { authChecked, authUser, initialDataReady } from '$lib/store'
   import { fade } from 'svelte/transition'
   import { isMobile } from '$lib/utils/core.js'

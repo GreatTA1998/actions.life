@@ -1,21 +1,21 @@
 import { z } from 'zod'
 
 /** Empty ok; else yyyy-MM-dd that round-trips through Date (rejects 2026-02-30). */
-export function isValidISODate (dateStr) {
+export function isValidISODate (dateStr: string) {
   if (dateStr === '') return true
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false
   const date = new Date(dateStr)
   return !isNaN(date.getTime()) && date.toISOString().slice(0, 10) === dateStr
 }
 
-export function assertIsoDate (value) {
+export function assertIsoDate (value?: string) {
   const date = value || ''
   if (!isValidISODate(date)) throw new Error('startDateISO must be yyyy-MM-dd')
   return date
 }
 
 /** Tool input zone, else user.timeZone, else UTC — never server Intl. */
-export function mcpDefaultTimeZone (inputTimeZone, userTimeZone) {
+export function mcpDefaultTimeZone (inputTimeZone?: string, userTimeZone?: string) {
   return inputTimeZone || userTimeZone || 'UTC'
 }
 

@@ -14,7 +14,7 @@
   import { firebaseAuth, loggedIn, user } from '$lib/store'
   import { page } from '$app/state'
   import { goto } from '$app/navigation'
-  import { consumeAgentOauthReturn } from '$lib/features/agent-mcp/oauthReturn.js'
+  import { consumeAgentOauthReturn } from '$lib/features/agent-mcp/oauthReturn.ts'
 
   onMount(handleOAuthRedirect)
 

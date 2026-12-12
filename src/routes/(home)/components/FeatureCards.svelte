@@ -3,7 +3,7 @@
   import CreateClickDemo from './CreateClickDemo.svelte'
   import DragTasksDemo from './DragTasksDemo.svelte'
   import ConnectDemo from './ConnectDemo.svelte'
-  import { t, ui } from '$lib/lang.svelte.js'
+  import { t, ui } from '$lib/lang.svelte.ts'
 
   const cards = [
     { id: 'create', key: 'home.card.create' },

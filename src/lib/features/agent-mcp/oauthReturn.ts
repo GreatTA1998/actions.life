@@ -6,7 +6,7 @@ export function rememberAgentOauthReturn () {
   sessionStorage.setItem(KEY, location.pathname + location.search)
 }
 
-export function consumeAgentOauthReturn (fallback) {
+export function consumeAgentOauthReturn (fallback: string) {
   const next = sessionStorage.getItem(KEY)
   sessionStorage.removeItem(KEY)
   return next || fallback

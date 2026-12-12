@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { isDeniedIp, fetchPublicHttps } from './public-https.js'
+import { isDeniedIp, fetchPublicHttps } from './public-https.ts'
 
 describe('SSRF deny list', () => {
   it('denies RFC1918, loopback, ULA, link-local, and IPv4-mapped private', () => {

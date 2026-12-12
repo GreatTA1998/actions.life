@@ -8,7 +8,7 @@
   import DoodleIcon from '$lib/components/DoodleIcon.svelte'
   import SimpleToggle from '$lib/components/SimpleToggle.svelte'
   import { WIDTHS } from '$lib/utils/constants.js'
-  import { ui } from '$lib/lang.svelte.js'
+  import { ui } from '$lib/lang.svelte.ts'
 
   const { User } = getContext('app')
   const { openTaskPopup } = getContext('task-popup')
