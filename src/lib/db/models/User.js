@@ -23,10 +23,10 @@ const User = {
     photoUploadAutoArchive: z.boolean().default(false),
     photoCompressWhenAttachingToTask: z.boolean().default(true), // NOTE: despite the name, this setting applies to ALL photo uploads (task attachments + MultiPhotoUploader)
 
-    // Missing on older accounts, which the UI treats as on. New accounts are created off.
-    scheduleEnabled: z.boolean().default(true),
-    repeatEnabled: z.boolean().default(true),
-    photoEnabled: z.boolean().default(true),
+    // New accounts start off; older accounts omit these fields and the UI treats missing as on.
+    scheduleEnabled: z.boolean().default(false),
+    repeatEnabled: z.boolean().default(false),
+    photoEnabled: z.boolean().default(false),
 
     hideRoutines: z.boolean().default(true), // for mobile's future view
     lastRanRoutines: z.string().default(''), // for autoExtend.js
@@ -44,9 +44,6 @@ const User = {
     const validatedUser = User.schema.parse({
       ...currentUser,
       email: '',
-      scheduleEnabled: false,
-      repeatEnabled: false,
-      photoEnabled: false,
     })
     await setFirestoreDoc(`/users/${validatedUser.uid}`, 
       validatedUser
