@@ -1,4 +1,4 @@
-<script module lang="ts">
+<script module>
   import MsPhotoCameraBackOutline from 'virtual:icons/material-symbols/photo-camera-back-outline'
   import MsRepeat from 'virtual:icons/material-symbols/repeat'
   import MsScheduleOutline from 'virtual:icons/material-symbols/schedule-outline'

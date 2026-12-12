@@ -12,7 +12,7 @@ import {
   MCP_TASK_FIELDS,
   taskSchema
 } from '$lib/db/models/taskSchema.ts'
-import { fetchPublicHttps } from './public-https.ts'
+import { fetchPublicHttps, PublicHttpsError } from './public-https.ts'
 
 type McpTaskInput = z.infer<typeof mcpTaskFields>
 
@@ -29,7 +29,7 @@ const FIRESTORE_DATABASE = 'schema-compliant'
 
 function firestore () {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT
-  if (!raw) throw oauthError('server_error', 'FIREBASE_SERVICE_ACCOUNT is not configured')
+  if (!raw) throw new OAuthError('server_error', 'FIREBASE_SERVICE_ACCOUNT is not configured')
   if (!getApps().length) initializeApp({ credential: cert(JSON.parse(raw)) })
   return getFirestore(getApps()[0], FIRESTORE_DATABASE)
 }
@@ -39,8 +39,22 @@ function tokenSecret () {
   return process.env.AGENT_TOKEN_SECRET
 }
 
-function oauthError (code: string, message: string) {
-  return Object.assign(new Error(message), { code })
+// 'access_denied' too: approveConsent throws it when the Google account has no email.
+export type OAuthErrorCode = 'invalid_request' | 'invalid_grant' | 'unsupported_grant_type' | 'access_denied' | 'server_error'
+
+export class OAuthError extends Error {
+  code: OAuthErrorCode
+  status: number
+  constructor (code: OAuthErrorCode, message: string) {
+    super(message)
+    this.code = code
+    this.status = code === 'server_error' ? 500 : 400
+  }
+}
+
+export function formString (form: FormData, key: string) {
+  const v = form.get(key)
+  return typeof v === 'string' ? v : ''
 }
 
 function b64 (value: unknown) {
@@ -128,7 +142,7 @@ function buildServer (uid: string | null) {
       if (!uid) throw new Error('Authentication required')
       return { content: [{ type: 'text' as const, text: JSON.stringify(await run(uid, args)) }] }
     } catch (error) {
-      return { isError: true, content: [{ type: 'text' as const, text: (error as Error).message }] }
+      return { isError: true, content: [{ type: 'text' as const, text: error instanceof Error ? error.message : String(error) }] }
     }
   }
   mcp.registerTool('list_tasks', {
@@ -157,20 +171,21 @@ function tasks (uid: string) {
 async function loadUser (uid: string) {
   const snap = await firestore().doc(`users/${uid}`).get()
   if (!snap.exists) throw new Error('No actions.life account for this login')
-  return snap.data()!
+  return snap.data() ?? {}
 }
 
-async function getTask (uid: string, id: string): Promise<Record<string, any>> {
+async function getTask (uid: string, id: string): Promise<Record<string, unknown> & { id: string }> {
   const snap = await tasks(uid).doc(id).get()
-  if (!snap.exists) throw new Error('Task not found')
-  return { id: snap.id, ...snap.data()! }
+  const data = snap.data()
+  if (!data) throw new Error('Task not found')
+  return { id: snap.id, ...data }
 }
 
 async function hasChild (uid: string, id: string) {
   return !(await tasks(uid).where('parentID', '==', id).limit(1).get()).empty
 }
 
-function present (task: Record<string, any>) {
+function present (task: Record<string, unknown>) {
   return Object.fromEntries(MCP_TASK_FIELDS.map(key => [key, task[key]]))
 }
 
@@ -218,10 +233,15 @@ async function createTask (uid: string, input: McpTaskInput) {
 async function updateTask (uid: string, input: McpTaskInput & { id: string }) {
   if (input.parentID) throw new Error('Changing parent is not supported')
   const [task, user] = await Promise.all([getTask(uid, input.id), loadUser(uid)])
-  const changes: Record<string, any> = {}
-  for (const key of ['name', 'notes', 'isDone', 'onList', 'startTime', 'duration', 'startDateISO', 'timeZone']) {
-    if ((input as Record<string, any>)[key] !== undefined) changes[key] = (input as Record<string, any>)[key]
-  }
+  const changes: McpTaskInput & { treeISOs?: string[] } = {}
+  if (input.name !== undefined) changes.name = input.name
+  if (input.notes !== undefined) changes.notes = input.notes
+  if (input.isDone !== undefined) changes.isDone = input.isDone
+  if (input.onList !== undefined) changes.onList = input.onList
+  if (input.startTime !== undefined) changes.startTime = input.startTime
+  if (input.duration !== undefined) changes.duration = input.duration
+  if (input.startDateISO !== undefined) changes.startDateISO = input.startDateISO
+  if (input.timeZone !== undefined) changes.timeZone = input.timeZone
   if (changes.startDateISO !== undefined) changes.startDateISO = assertIsoDate(changes.startDateISO)
   if (user.simpleMode) {
     if (changes.startDateISO) changes.onList = false
@@ -265,22 +285,25 @@ function redirectAllowed (redirectUri: string, redirectUris?: string[]) {
 
 async function clientMetadata (clientId: string) {
   let document
-  try { document = JSON.parse((await fetchPublicHttps(clientId) as Buffer).toString()) }
-  catch (e) { const error = e as Error & { code?: string }; throw oauthError(error.code || 'invalid_request', error.message) }
-  if (document.client_id !== clientId) throw oauthError('invalid_request', 'client_id does not match its metadata')
+  try { document = JSON.parse((await fetchPublicHttps(clientId)).toString()) }
+  catch (error) {
+    if (error instanceof PublicHttpsError) throw new OAuthError(error.code, error.message)
+    throw new OAuthError('invalid_request', error instanceof Error ? error.message : String(error))
+  }
+  if (document.client_id !== clientId) throw new OAuthError('invalid_request', 'client_id does not match its metadata')
   return document
 }
 
-export async function approveConsent (fields: Record<string, FormDataEntryValue | null>) {
+export async function approveConsent (fields: Record<string, string>) {
   if (String(fields.method || '').toUpperCase() !== 'S256' || !fields.challenge) {
-    throw oauthError('invalid_request', 'PKCE S256 is required')
+    throw new OAuthError('invalid_request', 'PKCE S256 is required')
   }
   const db = firestore() // initializes the app getAuth() uses
-  const decoded = await getAuth().verifyIdToken(fields.idToken as string) // before any client_id fetch
-  if (!decoded.email) throw oauthError('access_denied', 'A Google account email is required')
-  const document = await clientMetadata(fields.clientId as string)
-  if (!redirectAllowed(fields.redirectUri as string, document.redirect_uris)) {
-    throw oauthError('invalid_request', 'redirect_uri is not registered for this client')
+  const decoded = await getAuth().verifyIdToken(fields.idToken) // before any client_id fetch
+  if (!decoded.email) throw new OAuthError('access_denied', 'A Google account email is required')
+  const document = await clientMetadata(fields.clientId)
+  if (!redirectAllowed(fields.redirectUri, document.redirect_uris)) {
+    throw new OAuthError('invalid_request', 'redirect_uri is not registered for this client')
   }
   const code = randomBytes(32).toString('base64url')
   const grant = {
@@ -291,9 +314,9 @@ export async function approveConsent (fields: Record<string, FormDataEntryValue 
     exp: Date.now() + CODE_MS
   }
   await db.collection('agentOauthCodes').doc(code).set(grant)
-  const next = new URL(fields.redirectUri as string)
+  const next = new URL(fields.redirectUri)
   next.searchParams.set('code', code)
-  if (fields.state) next.searchParams.set('state', fields.state as string)
+  if (fields.state) next.searchParams.set('state', fields.state)
   return next.href
 }
 
@@ -309,15 +332,15 @@ async function issueTokens (uid: string) {
 
 export async function exchangeToken (form: FormData) {
   const grant = form.get('grant_type')
-  if (grant === 'refresh_token') return rotateRefresh(form.get('refresh_token') as string)
-  if (grant !== 'authorization_code') throw oauthError('unsupported_grant_type', 'Unsupported grant_type')
-  const code = form.get('code') as string
+  if (grant === 'refresh_token') return rotateRefresh(formString(form, 'refresh_token'))
+  if (grant !== 'authorization_code') throw new OAuthError('unsupported_grant_type', 'Unsupported grant_type')
+  const code = formString(form, 'code')
   const row = await takeGrant('agentOauthCodes', code)
-  if (!row || row.exp < Date.now()) throw oauthError('invalid_grant', 'Authorization code expired')
+  if (!row || row.exp < Date.now()) throw new OAuthError('invalid_grant', 'Authorization code expired')
   if (row.clientId !== form.get('client_id') || row.redirectUri !== form.get('redirect_uri')) {
-    throw oauthError('invalid_grant', 'Authorization code does not match this client')
+    throw new OAuthError('invalid_grant', 'Authorization code does not match this client')
   }
-  if (!pkce((form.get('code_verifier') as string) || '', row.challenge)) throw oauthError('invalid_grant', 'PKCE verification failed')
+  if (!pkce(formString(form, 'code_verifier'), row.challenge)) throw new OAuthError('invalid_grant', 'PKCE verification failed')
   return issueTokens(row.uid)
 }
 
@@ -334,6 +357,6 @@ async function takeGrant (collection: string, id: string) {
 
 async function rotateRefresh (refreshToken: string) {
   const row = await takeGrant('agentRefreshTokens', refreshToken)
-  if (!row || row.exp < Date.now()) throw oauthError('invalid_grant', 'Refresh token expired')
+  if (!row || row.exp < Date.now()) throw new OAuthError('invalid_grant', 'Refresh token expired')
   return issueTokens(row.uid)
 }

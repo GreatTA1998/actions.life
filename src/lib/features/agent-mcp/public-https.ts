@@ -2,9 +2,14 @@ import { lookup } from 'node:dns/promises'
 import { request } from 'node:https'
 import { BlockList, isIP } from 'node:net'
 
+export class PublicHttpsError extends Error {
+  code = 'invalid_request' as const
+}
+
 // Skip ::ffff:0.0.0.0/96 in BlockList (Node would deny all IPv4); unwrap mapped IPs below.
 const deny = new BlockList()
-for (const [n, b] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.168.0.0', 16]] as [string, number][]) {
+const privateV4: [string, number][] = [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.168.0.0', 16]]
+for (const [n, b] of privateV4) {
   deny.addSubnet(n, b, 'ipv4')
 }
 deny.addAddress('::', 'ipv6'); deny.addAddress('::1', 'ipv6')
@@ -28,7 +33,7 @@ export function isDeniedIp (ip: string) {
   return !!v4 && deny.check(v4, 'ipv4')
 }
 
-const err = (m: string) => Object.assign(new Error(m), { code: 'invalid_request' })
+const err = (m: string) => new PublicHttpsError(m)
 
 async function vettedAddress (hostname: string) {
   // Node URL.hostname keeps brackets on IPv6 literals.
@@ -39,12 +44,12 @@ async function vettedAddress (hostname: string) {
 }
 
 /** HTTPS GET pinned to a DNS-vetted public address (no redirect; 5s; 64KB cap). */
-export async function fetchPublicHttps (urlString: string, { maxBytes = 65536 }: { maxBytes?: number } = {}) {
+export async function fetchPublicHttps (urlString: string, { maxBytes = 65536 }: { maxBytes?: number } = {}): Promise<Buffer> {
   let url
   try { url = new URL(urlString) } catch { throw err('client_id must be a URL') }
   if (url.protocol !== 'https:' || url.username || url.password) throw err('client_id must be an https URL')
   const { host, address } = await vettedAddress(url.hostname)
-  return new Promise((resolve, reject) => {
+  return new Promise<Buffer>((resolve, reject) => {
     const fail = (m: string) => reject(err(m))
     const req = request({
       host: address, port: url.port || 443,
@@ -53,7 +58,7 @@ export async function fetchPublicHttps (urlString: string, { maxBytes = 65536 }:
       headers: { host: url.host, accept: 'application/json' },
       timeout: 5000
     }, (res) => {
-      if (res.statusCode! < 200 || res.statusCode! >= 300) { res.resume(); return fail('Client metadata was not available') }
+      if (res.statusCode !== undefined && (res.statusCode < 200 || res.statusCode >= 300)) { res.resume(); return fail('Client metadata was not available') }
       const chunks: Buffer[] = []; let size = 0
       res.on('data', (c) => {
         size += c.length

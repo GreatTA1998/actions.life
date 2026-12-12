@@ -1,12 +1,15 @@
-import { exchangeToken } from '$lib/features/agent-mcp/server.ts'
+import { exchangeToken, OAuthError } from '$lib/features/agent-mcp/server.ts'
 
 export async function POST ({ request }) {
   try {
     return Response.json(await exchangeToken(await request.formData()))
   } catch (error) {
-    return Response.json(
-      { error: (error as Error & { code?: string }).code || 'invalid_grant', error_description: (error as Error).message },
-      { status: (error as Error & { code?: string }).code === 'server_error' ? 500 : 400 }
-    )
+    if (error instanceof OAuthError) {
+      return Response.json(
+        { error: error.code, error_description: error.message },
+        { status: error.status }
+      )
+    }
+    throw error
   }
 }

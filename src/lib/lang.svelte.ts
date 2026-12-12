@@ -6,9 +6,9 @@ export const SUPPORTED = ['en', 'ja', 'zh-TW'] as const
 
 export type Lang = typeof SUPPORTED[number]
 
-export const ui = $state({
-  lang: 'en' as Lang,
-  notice: 'unset' as 'pending' | 'done' | 'unset',
+export const ui: { lang: Lang, notice: 'pending' | 'done' | 'unset', ready: boolean } = $state({
+  lang: 'en',
+  notice: 'unset',
   ready: false
 })
 
@@ -133,7 +133,7 @@ export function initLang () {
 
 export function t (key: string, lang: string = ui.lang, vars?: Record<string, string | number>) {
   const row = S[key]
-  const i = SUPPORTED.indexOf(lang as Lang)
+  const i = SUPPORTED.findIndex(l => l === lang)
   let s = row ? (row[i] ?? row[0]) : key
   if (vars) {
     for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v))
