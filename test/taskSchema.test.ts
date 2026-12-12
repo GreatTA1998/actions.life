@@ -5,7 +5,7 @@ import {
   isValidISODate,
   mcpDefaultTimeZone,
   taskSchema
-} from './taskSchema.ts'
+} from '../src/lib/db/models/taskSchema.ts'
 
 const maintained = { onList: true, orderValue: 1, treeISOs: [], rootID: 'root' }
 
