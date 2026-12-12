@@ -9,8 +9,8 @@
   } = $props()
 
   let selectedYear = $derived(dt.year)
-  let monthNames = $derived(Info.months('long', { locale: ui.lang }))
-  let monthName = $derived(monthNames[dt.month - 1])
+  let monthNames = $derived(new Map(Info.months('long', { locale: ui.lang }).map((name, i) => [i + 1, name])))
+  let selectedMonth = $derived(monthNames.get(dt.month))
 
   function handleYearInput (e) {
     const val = parseInt(e.target.value)
@@ -26,22 +26,22 @@
       {#snippet activator ({ id, anchorName })}
         <button popovertarget={id} style:anchor-name={anchorName}>
           <span class="month-label pb-[2px]" style:border-bottom="1px solid #999">
-            {monthName} 
+            {selectedMonth} 
           </span>
         </button>
       {/snippet}
       
       {#snippet content ({ close })}
         <div class="grid flex-col gap-y-2 py-1 px-1">
-          {#each monthNames as label, i (i)}
-            <button style:font-weight={dt.month === i + 1 ? '600' : '400'} 
+          {#each monthNames as [month, name] (month)}
+            <button style:font-weight={dt.month === month ? '600' : '400'} 
               onclick={() => { 
-                onChange(dt.set({ month: i + 1 }))
+                onChange(dt.set({ month }))
                 close()
               }}
               class="py-1 px-1 rounded"
             >
-              {label}
+              {name}
             </button>
           {/each}
         </div>
