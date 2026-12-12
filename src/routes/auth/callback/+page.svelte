@@ -28,6 +28,7 @@
 
     try {
       const result = await linkWithCredential($firebaseAuth.currentUser, credential) // `.currentUser` is the anonymous account
+      await cloudFunction('sendWelcomeEmail')
       user.update(u => ({ ...u, uid: result.user.uid })) // GCalAccount implicitly depends on get(user)
       await Promise.all([
         User.update({ email: result.user.email }),
