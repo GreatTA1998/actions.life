@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { initializeApp, cert, getApps } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
-import { getFirestore } from 'firebase-admin/firestore'
+import { getFirestore, type Query } from 'firebase-admin/firestore'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
 import { z } from 'zod'
@@ -11,8 +11,10 @@ import {
   mcpTaskFields,
   MCP_TASK_FIELDS,
   taskSchema
-} from '$lib/db/models/taskSchema.js'
-import { fetchPublicHttps } from './public-https.js'
+} from '$lib/db/models/taskSchema.ts'
+import { fetchPublicHttps } from './public-https.ts'
+
+type McpTaskInput = z.infer<typeof mcpTaskFields>
 
 // FIREBASE_SERVICE_ACCOUNT is the service-account JSON; AGENT_TOKEN_SECRET signs
 // access tokens. Both are required. For local runs, point FIRESTORE_EMULATOR_HOST
@@ -37,28 +39,26 @@ function tokenSecret () {
   return process.env.AGENT_TOKEN_SECRET
 }
 
-function oauthError (code, message) {
-  const error = new Error(message)
-  error.code = code
-  return error
+function oauthError (code: string, message: string) {
+  return Object.assign(new Error(message), { code })
 }
 
-function b64 (value) {
+function b64 (value: unknown) {
   return Buffer.from(JSON.stringify(value)).toString('base64url')
 }
 
-function signAccessToken (uid) {
+function signAccessToken (uid: string) {
   const body = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ uid, exp: Math.floor(Date.now() / 1000) + ACCESS_S })}`
   return `${body}.${createHmac('sha256', tokenSecret()).update(body).digest('base64url')}`
 }
 
-function sameString (a, b) {
+function sameString (a: string, b: string) {
   const left = Buffer.from(a)
   const right = Buffer.from(b)
   return left.length === right.length && timingSafeEqual(left, right)
 }
 
-function verifyAccessToken (token) {
+function verifyAccessToken (token: string) {
   const [header, payload, signature] = token.split('.')
   if (!header || !payload || !signature) return null
   const expected = createHmac('sha256', tokenSecret()).update(`${header}.${payload}`).digest('base64url')
@@ -68,7 +68,7 @@ function verifyAccessToken (token) {
   return claims.uid
 }
 
-export function protectedResource (origin) {
+export function protectedResource (origin: string) {
   return {
     resource: `${origin}/mcp`,
     authorization_servers: [origin],
@@ -77,7 +77,7 @@ export function protectedResource (origin) {
   }
 }
 
-export function authorizationServer (origin) {
+export function authorizationServer (origin: string) {
   return {
     issuer: origin,
     authorization_endpoint: `${origin}/oauth/authorize`,
@@ -91,14 +91,14 @@ export function authorizationServer (origin) {
   }
 }
 
-function uidFrom (request) {
+function uidFrom (request: Request) {
   const header = request.headers.get('authorization') || ''
   const token = header.startsWith('Bearer ') ? header.slice(7) : ''
   if (!token) return null
   try { return verifyAccessToken(token) } catch { return null }
 }
 
-function unauthorized (origin) {
+function unauthorized (origin: string) {
   return Response.json({ error: 'invalid_token', error_description: 'Authentication required' }, {
     status: 401,
     headers: { 'WWW-Authenticate': `Bearer error="invalid_token", error_description="Authentication required", resource_metadata="${origin}/.well-known/oauth-protected-resource/mcp", scope="tasks"` }
@@ -107,7 +107,7 @@ function unauthorized (origin) {
 
 // POST only. src/routes/mcp/+server.js exports no GET, so SvelteKit answers it
 // with 405 instead of a stateless SSE stream that would hang until the timeout.
-export async function handleMcp (request) {
+export async function handleMcp (request: Request) {
   let body
   try { body = await request.json() }
   catch { return Response.json({ error: 'invalid_request' }, { status: 400 }) }
@@ -121,14 +121,14 @@ export async function handleMcp (request) {
   return transport.handleRequest(request, { parsedBody: body })
 }
 
-function buildServer (uid) {
+function buildServer (uid: string | null) {
   const mcp = new McpServer({ name: 'actions-life', version: '1.0.0' })
-  const bind = (run) => async (args) => {
+  const bind = <T>(run: (uid: string, args: T) => Promise<unknown>) => async (args: T) => {
     try {
       if (!uid) throw new Error('Authentication required')
-      return { content: [{ type: 'text', text: JSON.stringify(await run(uid, args)) }] }
+      return { content: [{ type: 'text' as const, text: JSON.stringify(await run(uid, args)) }] }
     } catch (error) {
-      return { isError: true, content: [{ type: 'text', text: error.message }] }
+      return { isError: true, content: [{ type: 'text' as const, text: (error as Error).message }] }
     }
   }
   mcp.registerTool('list_tasks', {
@@ -150,34 +150,34 @@ function buildServer (uid) {
   return mcp
 }
 
-function tasks (uid) {
+function tasks (uid: string) {
   return firestore().collection(`users/${uid}/tasks`)
 }
 
-async function loadUser (uid) {
+async function loadUser (uid: string) {
   const snap = await firestore().doc(`users/${uid}`).get()
   if (!snap.exists) throw new Error('No actions.life account for this login')
-  return snap.data()
+  return snap.data()!
 }
 
-async function getTask (uid, id) {
+async function getTask (uid: string, id: string): Promise<Record<string, any>> {
   const snap = await tasks(uid).doc(id).get()
   if (!snap.exists) throw new Error('Task not found')
-  return { id: snap.id, ...snap.data() }
+  return { id: snap.id, ...snap.data()! }
 }
 
-async function hasChild (uid, id) {
+async function hasChild (uid: string, id: string) {
   return !(await tasks(uid).where('parentID', '==', id).limit(1).get()).empty
 }
 
-function present (task) {
+function present (task: Record<string, any>) {
   return Object.fromEntries(MCP_TASK_FIELDS.map(key => [key, task[key]]))
 }
 
 // Single-field indexes only: equality on onList, or a range on startDateISO.
 // Both together would need a composite index, so onList is then filtered here.
-async function listTasks (uid, { onList, startDate, endDate }) {
-  let query = tasks(uid)
+async function listTasks (uid: string, { onList, startDate, endDate }: { onList?: boolean, startDate?: string, endDate?: string }) {
+  let query: Query = tasks(uid)
   if (startDate) query = query.where('startDateISO', '>=', startDate)
   if (endDate) query = query.where('startDateISO', '<=', endDate)
   if (!startDate && !endDate) query = query.where('onList', '==', onList ?? true)
@@ -189,7 +189,7 @@ async function listTasks (uid, { onList, startDate, endDate }) {
 
 // On top of the list, by the same rule as dropping at index 0 in
 // DragDropContext.computeOrderValue. The bottom (maxOrderValue) does not move.
-async function createTask (uid, input) {
+async function createTask (uid: string, input: McpTaskInput) {
   if (input.parentID) throw new Error('Only root tasks can be created')
   const startDateISO = assertIsoDate(input.startDateISO)
   const [user, roots] = await Promise.all([
@@ -215,12 +215,12 @@ async function createTask (uid, input) {
   return present(task)
 }
 
-async function updateTask (uid, input) {
+async function updateTask (uid: string, input: McpTaskInput & { id: string }) {
   if (input.parentID) throw new Error('Changing parent is not supported')
   const [task, user] = await Promise.all([getTask(uid, input.id), loadUser(uid)])
-  const changes = {}
+  const changes: Record<string, any> = {}
   for (const key of ['name', 'notes', 'isDone', 'onList', 'startTime', 'duration', 'startDateISO', 'timeZone']) {
-    if (input[key] !== undefined) changes[key] = input[key]
+    if ((input as Record<string, any>)[key] !== undefined) changes[key] = (input as Record<string, any>)[key]
   }
   if (changes.startDateISO !== undefined) changes.startDateISO = assertIsoDate(changes.startDateISO)
   if (user.simpleMode) {
@@ -240,7 +240,7 @@ async function updateTask (uid, input) {
   return present({ ...task, ...changes })
 }
 
-async function deleteTask (uid, { id }) {
+async function deleteTask (uid: string, { id }: { id: string }) {
   const [task, childExists] = await Promise.all([getTask(uid, id), hasChild(uid, id)])
   if (childExists) throw new Error('Only tasks with no children can be deleted')
   if (task.parentID && task.startDateISO) {
@@ -250,7 +250,7 @@ async function deleteTask (uid, { id }) {
   return { id, deleted: true }
 }
 
-function redirectAllowed (redirectUri, redirectUris) {
+function redirectAllowed (redirectUri: string, redirectUris?: string[]) {
   let requested
   try { requested = new URL(redirectUri) } catch { return false }
   return (redirectUris || []).some(registered => {
@@ -263,23 +263,23 @@ function redirectAllowed (redirectUri, redirectUris) {
   })
 }
 
-async function clientMetadata (clientId) {
+async function clientMetadata (clientId: string) {
   let document
-  try { document = JSON.parse((await fetchPublicHttps(clientId)).toString()) }
-  catch (error) { throw oauthError(error.code || 'invalid_request', error.message) }
+  try { document = JSON.parse((await fetchPublicHttps(clientId) as Buffer).toString()) }
+  catch (e) { const error = e as Error & { code?: string }; throw oauthError(error.code || 'invalid_request', error.message) }
   if (document.client_id !== clientId) throw oauthError('invalid_request', 'client_id does not match its metadata')
   return document
 }
 
-export async function approveConsent (fields) {
+export async function approveConsent (fields: Record<string, FormDataEntryValue | null>) {
   if (String(fields.method || '').toUpperCase() !== 'S256' || !fields.challenge) {
     throw oauthError('invalid_request', 'PKCE S256 is required')
   }
   const db = firestore() // initializes the app getAuth() uses
-  const decoded = await getAuth().verifyIdToken(fields.idToken) // before any client_id fetch
+  const decoded = await getAuth().verifyIdToken(fields.idToken as string) // before any client_id fetch
   if (!decoded.email) throw oauthError('access_denied', 'A Google account email is required')
-  const document = await clientMetadata(fields.clientId)
-  if (!redirectAllowed(fields.redirectUri, document.redirect_uris)) {
+  const document = await clientMetadata(fields.clientId as string)
+  if (!redirectAllowed(fields.redirectUri as string, document.redirect_uris)) {
     throw oauthError('invalid_request', 'redirect_uri is not registered for this client')
   }
   const code = randomBytes(32).toString('base64url')
@@ -291,37 +291,37 @@ export async function approveConsent (fields) {
     exp: Date.now() + CODE_MS
   }
   await db.collection('agentOauthCodes').doc(code).set(grant)
-  const next = new URL(fields.redirectUri)
+  const next = new URL(fields.redirectUri as string)
   next.searchParams.set('code', code)
-  if (fields.state) next.searchParams.set('state', fields.state)
+  if (fields.state) next.searchParams.set('state', fields.state as string)
   return next.href
 }
 
-function pkce (verifier, challenge) {
+function pkce (verifier: string, challenge: string) {
   return sameString(createHash('sha256').update(verifier).digest('base64url'), challenge)
 }
 
-async function issueTokens (uid) {
+async function issueTokens (uid: string) {
   const refreshToken = randomBytes(32).toString('base64url')
   await firestore().collection('agentRefreshTokens').doc(refreshToken).set({ uid, exp: Date.now() + REFRESH_MS })
   return { access_token: signAccessToken(uid), token_type: 'Bearer', expires_in: ACCESS_S, refresh_token: refreshToken }
 }
 
-export async function exchangeToken (form) {
+export async function exchangeToken (form: FormData) {
   const grant = form.get('grant_type')
-  if (grant === 'refresh_token') return rotateRefresh(form.get('refresh_token'))
+  if (grant === 'refresh_token') return rotateRefresh(form.get('refresh_token') as string)
   if (grant !== 'authorization_code') throw oauthError('unsupported_grant_type', 'Unsupported grant_type')
-  const code = form.get('code')
+  const code = form.get('code') as string
   const row = await takeGrant('agentOauthCodes', code)
   if (!row || row.exp < Date.now()) throw oauthError('invalid_grant', 'Authorization code expired')
   if (row.clientId !== form.get('client_id') || row.redirectUri !== form.get('redirect_uri')) {
     throw oauthError('invalid_grant', 'Authorization code does not match this client')
   }
-  if (!pkce(form.get('code_verifier') || '', row.challenge)) throw oauthError('invalid_grant', 'PKCE verification failed')
+  if (!pkce((form.get('code_verifier') as string) || '', row.challenge)) throw oauthError('invalid_grant', 'PKCE verification failed')
   return issueTokens(row.uid)
 }
 
-async function takeGrant (collection, id) {
+async function takeGrant (collection: string, id: string) {
   if (!id) return null
   const ref = firestore().collection(collection).doc(id)
   return firestore().runTransaction(async (tx) => {
@@ -332,7 +332,7 @@ async function takeGrant (collection, id) {
   })
 }
 
-async function rotateRefresh (refreshToken) {
+async function rotateRefresh (refreshToken: string) {
   const row = await takeGrant('agentRefreshTokens', refreshToken)
   if (!row || row.exp < Date.now()) throw oauthError('invalid_grant', 'Refresh token expired')
   return issueTokens(row.uid)

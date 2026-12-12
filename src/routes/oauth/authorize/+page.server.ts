@@ -1,5 +1,5 @@
 import { fail, redirect, isRedirect } from '@sveltejs/kit'
-import { approveConsent } from '$lib/features/agent-mcp/server.js'
+import { approveConsent } from '$lib/features/agent-mcp/server.ts'
 
 export const actions = {
   allow: async ({ request }) => {
@@ -17,7 +17,7 @@ export const actions = {
     } catch (error) {
       if (isRedirect(error)) throw error
       console.error('approveConsent failed', error)
-      return fail(400, { message: error.message })
+      return fail(400, { message: (error as Error).message })
     }
   }
 }

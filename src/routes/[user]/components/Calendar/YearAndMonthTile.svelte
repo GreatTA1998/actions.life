@@ -1,7 +1,7 @@
 <script>
   import { isCompact, timestampsColumnWidth } from './store.js'
   import { HEIGHTS } from '$lib/utils/constants.js'
-  import { ui } from '$lib/lang.svelte.js'
+  import { ui } from '$lib/lang.svelte.ts'
 
   let {
     viewportLeft,

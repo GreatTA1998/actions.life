@@ -4,13 +4,13 @@ import { BlockList, isIP } from 'node:net'
 
 // Skip ::ffff:0.0.0.0/96 in BlockList (Node would deny all IPv4); unwrap mapped IPs below.
 const deny = new BlockList()
-for (const [n, b] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.168.0.0', 16]]) {
+for (const [n, b] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.168.0.0', 16]] as [string, number][]) {
   deny.addSubnet(n, b, 'ipv4')
 }
 deny.addAddress('::', 'ipv6'); deny.addAddress('::1', 'ipv6')
 deny.addSubnet('fc00::', 7, 'ipv6'); deny.addSubnet('fe80::', 10, 'ipv6')
 
-function embeddedIpv4 (ip) {
+function embeddedIpv4 (ip: string) {
   const d = /:ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(ip)
   if (d) return d[1]
   const h = /:ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i.exec(ip)
@@ -19,7 +19,7 @@ function embeddedIpv4 (ip) {
   return `${n >>> 24}.${(n >>> 16) & 255}.${(n >>> 8) & 255}.${n & 255}`
 }
 
-export function isDeniedIp (ip) {
+export function isDeniedIp (ip: string) {
   const v = isIP(ip)
   if (v === 4) return deny.check(ip, 'ipv4')
   if (v !== 6) return true
@@ -28,9 +28,9 @@ export function isDeniedIp (ip) {
   return !!v4 && deny.check(v4, 'ipv4')
 }
 
-const err = (m) => Object.assign(new Error(m), { code: 'invalid_request' })
+const err = (m: string) => Object.assign(new Error(m), { code: 'invalid_request' })
 
-async function vettedAddress (hostname) {
+async function vettedAddress (hostname: string) {
   // Node URL.hostname keeps brackets on IPv6 literals.
   const host = hostname.startsWith('[') ? hostname.slice(1, -1) : hostname
   const addrs = isIP(host) ? [host] : (await lookup(host, { all: true, verbatim: true })).map((r) => r.address)
@@ -39,13 +39,13 @@ async function vettedAddress (hostname) {
 }
 
 /** HTTPS GET pinned to a DNS-vetted public address (no redirect; 5s; 64KB cap). */
-export async function fetchPublicHttps (urlString, { maxBytes = 65536 } = {}) {
+export async function fetchPublicHttps (urlString: string, { maxBytes = 65536 }: { maxBytes?: number } = {}) {
   let url
   try { url = new URL(urlString) } catch { throw err('client_id must be a URL') }
   if (url.protocol !== 'https:' || url.username || url.password) throw err('client_id must be an https URL')
   const { host, address } = await vettedAddress(url.hostname)
   return new Promise((resolve, reject) => {
-    const fail = (m) => reject(err(m))
+    const fail = (m: string) => reject(err(m))
     const req = request({
       host: address, port: url.port || 443,
       servername: isIP(host) ? undefined : host,
@@ -53,8 +53,8 @@ export async function fetchPublicHttps (urlString, { maxBytes = 65536 } = {}) {
       headers: { host: url.host, accept: 'application/json' },
       timeout: 5000
     }, (res) => {
-      if (res.statusCode < 200 || res.statusCode >= 300) { res.resume(); return fail('Client metadata was not available') }
-      const chunks = []; let size = 0
+      if (res.statusCode! < 200 || res.statusCode! >= 300) { res.resume(); return fail('Client metadata was not available') }
+      const chunks: Buffer[] = []; let size = 0
       res.on('data', (c) => {
         size += c.length
         if (size > maxBytes) { req.destroy(); return fail('Client metadata is too large') }

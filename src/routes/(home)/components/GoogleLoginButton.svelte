@@ -1,7 +1,7 @@
 <script>
   import GoogleLogo from '$lib/components/GoogleLogo.svelte'
   import { requestGoogleSignIn } from '$lib/features/google-calendar/GIS.js'
-  import { t, ui } from '$lib/lang.svelte.js'
+  import { t, ui } from '$lib/lang.svelte.ts'
 </script>
 
 <button

@@ -1,7 +1,7 @@
 <script>
   import { DateTime, Info } from 'luxon'
   import MonthYearMenus from './MonthYearMenus.svelte'
-  import { ui } from '$lib/lang.svelte.js'
+  import { ui } from '$lib/lang.svelte.ts'
 
   let {
     valueDT = null,

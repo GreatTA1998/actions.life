@@ -1,7 +1,18 @@
+<script module lang="ts">
+  import MsPhotoCameraBackOutline from 'virtual:icons/material-symbols/photo-camera-back-outline'
+  import MsRepeat from 'virtual:icons/material-symbols/repeat'
+  import MsScheduleOutline from 'virtual:icons/material-symbols/schedule-outline'
+
+  export const NAV_FEATURES = [
+    { key: 'scheduleEnabled', label: 'Schedule', view: 'SCHEDULE', Icon: MsScheduleOutline },
+    { key: 'repeatEnabled', label: 'Repeat', view: 'ROUTINES', Icon: MsRepeat },
+    { key: 'photoEnabled', label: 'Photo', view: 'PHOTOS', Icon: MsPhotoCameraBackOutline },
+  ]
+</script>
+
 <script>
   import { activeView, user } from '$lib/store'
   import { jumpToToday } from '/src/routes/[user]/components/Calendar/autoScrolling.js'
-  import { NAV_FEATURES } from '$lib/navFeatures.js'
   import MsSettings from 'virtual:icons/material-symbols/settings'
 
   let { position = 'right' } = $props() // or 'bottom'
