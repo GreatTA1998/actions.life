@@ -1,6 +1,6 @@
 <img
   src="/logo-no-bg.png"
-  class="pulse absolute top-1/2 left-1/2 z-10 size-12 -translate-x-1/2 -translate-y-1/2 rounded-2xl"
+  class="pulse absolute top-1/2 left-1/2 z-10 size-[48px] -translate-x-1/2 -translate-y-1/2 rounded-[16px]"
 />
 
 <style>
