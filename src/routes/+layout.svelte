@@ -42,7 +42,6 @@
     // /auth/* (callback, privacy, …) and MCP /oauth/* skip the signed-in redirect.
     if (page.url.pathname.startsWith('/auth') || page.url.pathname.startsWith('/oauth')) {
       loading.set(false)
-      if (page.url.pathname.startsWith('/oauth')) loggedIn.set(Boolean(resultUser))
     }
   
     else if (!resultUser) {
