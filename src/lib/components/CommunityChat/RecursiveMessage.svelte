@@ -27,10 +27,7 @@
   let replies = $state([])
   let participantUids = $derived([...new Set(replies.map(r => r.uid))].slice(-5))
 
-  onMount(() => {
-    const stopReplyListen = Message.listenByParent(message.id, newVals => replies = newVals)
-    return stopReplyListen
-  })
+  onMount(() => Message.listenByParent(message.id, newVals => replies = newVals))
 
   $effect(() => {
     void message.content
