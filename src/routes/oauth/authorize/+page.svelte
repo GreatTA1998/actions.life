@@ -16,10 +16,10 @@
 
   async function allow (event) {
     event.preventDefault()
-    const current = $firebaseAuth.currentUser
-    if (!current?.email) return
+    const { currentUser } = $firebaseAuth
+    if (!currentUser?.email) return
     const formElement = event.currentTarget
-    formElement.elements.idToken.value = await current.getIdToken()
+    formElement.elements.idToken.value = await currentUser.getIdToken()
     formElement.submit()
   }
 
