@@ -80,7 +80,7 @@
         </div>
       {/each}
 
-      <div use:lazyCallable={getBatch} class="h-[480px]">
+      <div {@attach lazyCallable(getBatch)} class="h-[480px]">
 
       </div>
     </div>

@@ -1,25 +1,14 @@
-export function lazyCallable (node, callback) {
-  let observer = new IntersectionObserver(
-    (entries) => {
-      // for some god damn reason the callbacks fire on initialization, even when there is no intersection,
-      // so we have to check manually
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          if (callback()) {
-            // observer.unobserve(node)
-          }
-          return
-        }
-      }
-    },
-    {
-      root: null, // use viewport as root
-      threshold: 0.2,
-      rootMargin: "0px", // shrink/expand the root element's area, not very useful
-    }
-  );
+export function lazyCallable (callback, { once = false, rootMargin = '0px', threshold = 0.2 } = {}) {
+  return node => {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(e => e.isIntersecting)) return
+      if (once) observer.disconnect()
+      callback()
+    }, { rootMargin, threshold })
 
-  observer.observe(node)
+    observer.observe(node)
+    return () => observer.disconnect()
+  }
 }
 
 export function trackWidth (node, onWidthChange) {

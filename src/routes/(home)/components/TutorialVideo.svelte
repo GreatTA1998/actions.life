@@ -1,19 +1,11 @@
 <script>
+  import { lazyCallable } from '$lib/utils/svelteActions.js'
   const ID = '8023clBAWKJVnN024ccjV2KZgOq1gVXotRnhzTBQOb2Rg'
   let Player = $state(null)
 
-  function lazy (node) {
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return
-      io.disconnect()
-      import('./MuxPlayer.svelte').then(m => Player = m.default)
-    }, { rootMargin: '200px' })
-    io.observe(node)
-    return () => io.disconnect()
-  }
 </script>
 
-<section {@attach lazy} class="mx-auto mt-28 w-full max-w-3xl">
+<section {@attach lazyCallable(() => import('./MuxPlayer.svelte').then(m => Player = m.default), { once: true, rootMargin: '200px', threshold: 0 })} class="mx-auto mt-28 w-full max-w-3xl">
   {#if Player}
     <Player playbackID={ID} title="actions.life in-depth tutorial" />
   {:else}
