@@ -1,9 +1,10 @@
 export function lazyCallable (callback, { once = false, rootMargin = '0px', threshold = 0.2 } = {}) {
   return node => {
-    const observer = new IntersectionObserver(entries => {
-      if (!entries.some(e => e.isIntersecting)) return
-      if (once) observer.disconnect()
-      callback()
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        if (once) observer.disconnect()
+        callback()
+      }
     }, { rootMargin, threshold })
 
     observer.observe(node)
