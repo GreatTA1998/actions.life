@@ -2,11 +2,15 @@
   import Message from '$lib/db/models/Message.js'
   import RecursiveMessage from './RecursiveMessage.svelte'
   import CommunityChatComposer from './NewMessage.svelte'
+  import { onMount } from 'svelte'
 
   let roots = $state([])
   let scrollParent = $state(null)
 
-  $effect(() => Message.listenByParent('', messages => roots = messages))
+  onMount(() => {
+    const stopRootListen = Message.listenByParent('', messages => roots = messages)
+    return stopRootListen
+  })
 
   $effect(() => {
     if (roots.length) {

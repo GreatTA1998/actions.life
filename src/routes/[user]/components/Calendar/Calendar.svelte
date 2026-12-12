@@ -11,13 +11,13 @@
   import { getAllGCalEvents } from '$lib/features/google-calendar/gcal.js'
   import { jumpToToday } from './autoScrolling.js'
   import { trackHeight } from '$lib/utils/svelteActions.js'
-  import { onMount, getContext } from 'svelte'
+  import { onMount, onDestroy, getContext } from 'svelte'
   import { googleEventsByDate } from '$lib/store'
 
   const { scrollCalRect } = getContext('drag-drop')
   const { treesByDate, treesByID } = getContext('app')
   
-  const { setupCalListener } = createCalendarService({ treesByDate, treesByID })
+  const { setupCalListener, stopCalListeners } = createCalendarService({ treesByDate, treesByID })
 
   const c = 4 // for "cushion"
   const COLUMN_WIDTH = $calColumnWidth
@@ -40,7 +40,7 @@
   $: if (viewportRight >= triggerRight) addFutureListener()
   $: if (viewportLeft <= triggerLeft) addPastListener()
 
-  onMount(async () => {
+  onMount(() => {
     setupCalListener(
       originDT.plus({ days: viewportLeft - 2*c }),
       originDT.plus({ days: viewportRight + 2*c })
@@ -58,6 +58,8 @@
       originDT.plus({ days: viewportRight + 2*c })
     )
   })
+
+  onDestroy(stopCalListeners)
 
   function addFutureListener () {
     setupCalListener(
@@ -81,6 +83,10 @@
       originDT.plus({ days: (triggerLeft - c) - 1 })
     )
     triggerLeft -= (1 + 2*c)
+  }
+
+  function setShownHeaderHeight (height) {
+    if (height && scrollParent?.clientHeight) headerHeight.set(height)
   }
 
   function updateRenderedColumns () {
@@ -112,7 +118,7 @@
 
         {#if renderedColumnDTs[0]}
           <div class="absolute" style:left="{renderedColumnDTs[0].diff(originDT, 'days').days * COLUMN_WIDTH}px">
-            <div class="sticky top-0 z-1 flex" use:trackHeight={h => headerHeight.set(h)} style="box-shadow: 0 3px 3px -2px rgba(0, 0, 0, 0.1);">
+            <div class="sticky top-0 z-1 flex" use:trackHeight={setShownHeaderHeight} style="box-shadow: 0 3px 3px -2px rgba(0, 0, 0, 0.1);">
               {#each renderedColumnDTs as dt (dt.toMillis())}
                 <DayHeader {dt} />
               {/each}
