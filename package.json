@@ -9,8 +9,9 @@
     "build": "vite build",
     "package": "vite package",
     "preview": "vite preview",
-    "lint": "oxlint src && ! grep -rnE --include=\"*.svelte\" \"alt=(\\\"\\\"|'')\" src",
-    "check": "svelte-check --tsconfig ./jsconfig.json"
+    "lint": "oxlint src test && ! grep -rnE --include=\"*.svelte\" \"alt=(\\\"\\\"|'')\" src",
+    "check": "svelte-check --tsconfig ./jsconfig.json",
+    "test": "node --test"
   },
   "devDependencies": {
     "@iconify/json": "^2.2.420",
