@@ -10,7 +10,7 @@ import { maintainTreeISOs, updateEntireTree, handleTreeISOsForDeletion, getSubtr
 import { playSound } from '$lib/features/audio.js'
 import { randomID } from '$lib/utils/core.js'
 import { nodesByParent } from '$lib/db/tree.ts'
-import { taskSchema } from './taskSchema.js'
+import { taskSchema } from './taskSchema.ts'
 
 const Task = {
   schema: taskSchema,

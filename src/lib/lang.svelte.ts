@@ -2,19 +2,18 @@ import { Settings } from 'luxon'
 
 export const LANG_KEY = 'al-lang'
 export const NOTICE_KEY = 'al-lang-notice' // 'pending' | 'done'
-export const SUPPORTED = /** @type {const} */ (['en', 'ja', 'zh-TW'])
+export const SUPPORTED = ['en', 'ja', 'zh-TW'] as const
 
-/** @typedef {'en'|'ja'|'zh-TW'} Lang */
+export type Lang = typeof SUPPORTED[number]
 
 export const ui = $state({
-  lang: /** @type {Lang} */ ('en'),
-  notice: /** @type {'pending'|'done'|'unset'} */ ('unset'),
+  lang: 'en' as Lang,
+  notice: 'unset' as 'pending' | 'done' | 'unset',
   ready: false
 })
 
 /** en, ja, zh-TW — index matches SUPPORTED */
-/** @type {Record<string, [string, string, string]>} */
-const S = {
+const S: Record<string, [string, string, string]> = {
   'home.headline': ['The zone of reliable execution', '確実に実行できるゾーン', '可靠執行的地帶'],
   'home.prose': [
     'See the full picture of your commitments. Reminders, events and projects all on one page.',
@@ -46,10 +45,8 @@ const S = {
 /**
  * Map BCP-47 / stored tags → Lang.
  * zh-TW / zh-Hant / zh-HK / zh-* → zh-TW (Simplified Chinese out of scope).
- * @param {string} [tag]
- * @returns {Lang | null}
  */
-export function resolveLang (tag) {
+export function resolveLang (tag?: string): Lang | null {
   if (!tag) return null
   const raw = String(tag).toLowerCase()
   if (raw === 'zh-tw' || raw.startsWith('zh-hant') || raw.startsWith('zh-hk') || raw === 'zh' || raw.startsWith('zh-')) {
@@ -59,26 +56,24 @@ export function resolveLang (tag) {
   return primary === 'en' || primary === 'ja' ? primary : null
 }
 
-/** @returns {Lang} */
-export function detectBrowserLang () {
+export function detectBrowserLang (): Lang {
   if (typeof navigator === 'undefined') return 'en'
   return resolveLang(navigator.languages?.[0] || navigator.language) || 'en'
 }
 
 /** Detected (if supported) first, then the rest in SUPPORTED order. */
-export function orderedLangs (detected = detectBrowserLang()) {
+export function orderedLangs (detected: string = detectBrowserLang()) {
   const first = resolveLang(detected) || 'en'
-  return /** @type {Lang[]} */ ([first, ...SUPPORTED.filter(l => l !== first)])
+  return [first, ...SUPPORTED.filter(l => l !== first)]
 }
 
 /** Supported non-en browser lang, else English. */
-export function offerLang (detected = detectBrowserLang()) {
+export function offerLang (detected: string = detectBrowserLang()) {
   const lang = resolveLang(detected)
   return lang && lang !== 'en' ? lang : 'en'
 }
 
-/** @param {string} key */
-function read (key) {
+function read (key: string) {
   try {
     return (localStorage.getItem(key) || '').trim() || null
   } catch {
@@ -86,24 +81,18 @@ function read (key) {
   }
 }
 
-/** @param {string} key @param {string} val */
-function write (key, val) {
+function write (key: string, val: string) {
   try {
     localStorage.setItem(key, val)
   } catch { /* ignore */ }
 }
 
-/** @param {Lang} lang */
-export function applyLangDom (lang) {
+export function applyLangDom (lang: Lang) {
   if (typeof document !== 'undefined') document.documentElement.lang = lang
   Settings.defaultLocale = lang
 }
 
-/**
- * @param {string} tag
- * @param {{ source: 'auto'|'user' }} opts
- */
-export function setLang (tag, { source }) {
+export function setLang (tag: string, { source }: { source: 'auto' | 'user' }) {
   const lang = resolveLang(tag) || 'en'
   ui.lang = lang
   applyLangDom(lang)
@@ -142,14 +131,9 @@ export function initLang () {
   ui.ready = true
 }
 
-/**
- * @param {string} key
- * @param {string} [lang]
- * @param {Record<string, string | number>} [vars]
- */
-export function t (key, lang = ui.lang, vars) {
+export function t (key: string, lang: string = ui.lang, vars?: Record<string, string | number>) {
   const row = S[key]
-  const i = SUPPORTED.indexOf(/** @type {Lang} */ (lang))
+  const i = SUPPORTED.indexOf(lang as Lang)
   let s = row ? (row[i] ?? row[0]) : key
   if (vars) {
     for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v))

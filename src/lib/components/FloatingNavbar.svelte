@@ -1,7 +1,7 @@
 <script>
   import { activeView, user } from '$lib/store'
   import { jumpToToday } from '/src/routes/[user]/components/Calendar/autoScrolling.js'
-  import { NAV_FEATURES } from '$lib/navFeatures.js'
+  import { NAV_FEATURES } from '$lib/navFeatures.ts'
   import MsSettings from 'virtual:icons/material-symbols/settings'
 
   let { position = 'right' } = $props() // or 'bottom'

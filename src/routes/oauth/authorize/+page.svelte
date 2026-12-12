@@ -5,7 +5,7 @@
   import { signInAnonymously, getAdditionalUserInfo } from 'firebase/auth'
   import User from '$lib/db/models/User.js'
   import { calendarDensity } from '$lib/utils/constants.js'
-  import { rememberAgentOauthReturn } from '$lib/features/agent-mcp/oauthReturn.js'
+  import { rememberAgentOauthReturn } from '$lib/features/agent-mcp/oauthReturn.ts'
 
   let { form } = $props()
 
