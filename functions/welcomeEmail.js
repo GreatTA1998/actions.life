@@ -23,8 +23,9 @@ exports.sendWelcomeEmail = onDocumentWritten({
   region: 'asia-northeast1',
   retry: true
 }, async (event) => {
-  const email = event.data?.after.get('email')
-  if (!WELCOME_EMAIL_ENABLED.value() || !email || event.data.before.get('email')) return
+  if (!WELCOME_EMAIL_ENABLED.value() || !event.data?.after.get('email') || event.data.before.get('email')) return
+  const { email, emailVerified } = await admin.auth().getUser(event.params.uid)
+  if (!email || !emailVerified) return
 
   const db = getFirestore(admin.app(), 'schema-compliant')
   const ref = db.doc('users/' + event.params.uid)
