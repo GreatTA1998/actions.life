@@ -1,7 +1,8 @@
-<script>
+<script lang="ts">
+  import type { Component } from 'svelte'
   import { lazyCallable } from '$lib/utils/svelteActions.js'
   const ID = '8023clBAWKJVnN024ccjV2KZgOq1gVXotRnhzTBQOb2Rg'
-  let Player = $state(null)
+  let Player = $state<Component | null>(null)
 
 </script>
 

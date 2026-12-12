@@ -1,8 +1,12 @@
-<script>
+<script lang="ts">
   let {
     options,
     value = $bindable(),
     onchange
+  }: {
+    options: { value: string, label: string }[]
+    value: string
+    onchange?: (value: string) => void
   } = $props()
 </script>
 

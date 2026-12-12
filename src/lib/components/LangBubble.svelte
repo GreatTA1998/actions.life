@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import { ui, t, setLang, revertToEnglish, orderedLangs } from '$lib/lang.svelte.ts'
   import SegmentedSwitch from '$lib/components/SegmentedSwitch.svelte'
 

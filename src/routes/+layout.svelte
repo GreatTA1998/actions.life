@@ -39,9 +39,9 @@
     authChecked.set(true) // from cookie, takes around 300 - 500ms
     authUser.set($firebaseAuth.currentUser)
 
-    // /auth/* (callback, privacy, …) and MCP /oauth/* skip the signed-in redirect.
     if (page.url.pathname.startsWith('/auth') || page.url.pathname.startsWith('/oauth')) {
       loading.set(false)
+      // let /auth/callback/+page.svelte handle redirecting
     }
   
     else if (!resultUser) {
