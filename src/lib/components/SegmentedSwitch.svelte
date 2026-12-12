@@ -7,16 +7,16 @@
 </script>
 
 <div class="flex w-fit rounded-lg border border-solid border-black/5 bg-black/5">
-  {#each props.options as opt (opt.value)}
+  {#each props.options as option (option.value)}
     <button
       type="button"
       class={[
         'rounded-md px-4 py-1 text-sm font-medium text-gray-600',
-        props.value === opt.value && 'bg-white core-shadow cast-shadow'
+        props.value === option.value && 'bg-white core-shadow cast-shadow'
       ]}
-      onclick={() => props.onchange(opt.value)}
+      onclick={() => props.onchange(option.value)}
     >
-      {opt.label}
+      {option.label}
     </button>
   {/each}
 </div>
