@@ -10,6 +10,7 @@ export const initialDataReady = writable(false)
 
 export const googleEventsByDate = writable({})
 
+/** @type {import('svelte/store').Writable<import('firebase/auth').Auth | null>} */
 export const firebaseAuth = writable(null)
 export const activeView = writable('CALENDAR')
 

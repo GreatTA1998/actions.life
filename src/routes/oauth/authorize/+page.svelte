@@ -1,4 +1,5 @@
-<script>
+<script lang="ts">
+  import type { PageProps } from './$types'
   import { page } from '$app/state'
   import { firebaseAuth, authChecked } from '$lib/store'
   import { requestGoogleSignIn } from '$lib/features/google-calendar/GIS.js'
@@ -7,27 +8,32 @@
   import { calendarDensity } from '$lib/utils/constants.js'
   import { rememberAgentOauthReturn } from '$lib/features/agent-mcp/oauthReturn.ts'
 
-  let { form } = $props()
+  let { form }: PageProps = $props()
 
   const params = $derived(page.url.searchParams)
   const clientHost = $derived.by(() => {
     try { return new URL(params.get('redirect_uri') || '').host } catch { return 'This app' }
   })
 
-  async function allow (event) {
+  async function allow (event: SubmitEvent) {
     event.preventDefault()
-    const { currentUser } = $firebaseAuth
+    const { currentUser } = $firebaseAuth ?? {}
     if (!currentUser?.email) return
-    const formElement = event.currentTarget
-    formElement.elements.idToken.value = await currentUser.getIdToken()
-    formElement.submit()
+    const { currentTarget } = event
+    if (!(currentTarget instanceof HTMLFormElement)) return
+    const idToken = currentTarget.elements.namedItem('idToken')
+    if (!(idToken instanceof HTMLInputElement)) return
+    idToken.value = await currentUser.getIdToken()
+    currentTarget.submit()
   }
 
   async function continueWithGoogle () {
     rememberAgentOauthReturn()
-    if (!$firebaseAuth.currentUser) {
-      const result = await signInAnonymously($firebaseAuth)
-      if (getAdditionalUserInfo(result).isNewUser) {
+    const auth = $firebaseAuth
+    if (!auth) return
+    if (!auth.currentUser) {
+      const result = await signInAnonymously(auth)
+      if (getAdditionalUserInfo(result)?.isNewUser) {
         await User.create({ ...result.user, uid: result.user.uid, ...calendarDensity.wide })
       }
     }
