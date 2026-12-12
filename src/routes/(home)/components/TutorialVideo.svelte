@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type { Component } from 'svelte'
+  import type MuxPlayer from './MuxPlayer.svelte'
   import { lazyCallable } from '$lib/utils/svelteActions.js'
   const ID = '8023clBAWKJVnN024ccjV2KZgOq1gVXotRnhzTBQOb2Rg'
-  let Player = $state<Component | null>(null)
+  let Player = $state<typeof MuxPlayer>()
 
 </script>
 
