@@ -9,8 +9,8 @@
   } = $props()
 
   let selectedYear = $derived(dt.year)
-  let monthOpts = $derived(Info.months('long', { locale: ui.lang }))
-  let monthName = $derived(monthOpts[dt.month - 1])
+  let monthNames = $derived(Info.months('long', { locale: ui.lang }))
+  let monthName = $derived(monthNames[dt.month - 1])
 
   function handleYearInput (e) {
     const val = parseInt(e.target.value)
@@ -33,7 +33,7 @@
       
       {#snippet content ({ close })}
         <div class="grid flex-col gap-y-2 py-1 px-1">
-          {#each monthOpts as label, i (i)}
+          {#each monthNames as label, i (i)}
             <button style:font-weight={dt.month === i + 1 ? '600' : '400'} 
               onclick={() => { 
                 onChange(dt.set({ month: i + 1 }))
