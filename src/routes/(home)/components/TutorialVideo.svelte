@@ -20,7 +20,6 @@
     <img
       class="aspect-video w-full rounded-2xl object-cover"
       src="https://image.mux.com/{ID}/thumbnail.webp?width=1200"
-      alt=""
       loading="lazy"
     />
   {/if}
