@@ -85,10 +85,6 @@
     triggerLeft -= (1 + 2*c)
   }
 
-  function setShownHeaderHeight (height) {
-    if (height && scrollParent?.clientHeight) headerHeight.set(height)
-  }
-
   function updateRenderedColumns () {
     if (viewportLeft - renderedLeft < c || renderedRight - viewportRight < c) {
       renderedLeft = viewportLeft - 2*c
@@ -118,7 +114,7 @@
 
         {#if renderedColumnDTs[0]}
           <div class="absolute" style:left="{renderedColumnDTs[0].diff(originDT, 'days').days * COLUMN_WIDTH}px">
-            <div class="sticky top-0 z-1 flex" use:trackHeight={setShownHeaderHeight} style="box-shadow: 0 3px 3px -2px rgba(0, 0, 0, 0.1);">
+            <div class="sticky top-0 z-1 flex" use:trackHeight={h => headerHeight.set(h)} style="box-shadow: 0 3px 3px -2px rgba(0, 0, 0, 0.1);">
               {#each renderedColumnDTs as dt (dt.toMillis())}
                 <DayHeader {dt} />
               {/each}
