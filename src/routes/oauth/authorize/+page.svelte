@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { PageProps } from './$types'
   import { page } from '$app/state'
-  import { firebaseAuth, authChecked } from '$lib/store'
+  import { authChecked } from '$lib/store'
+  import { auth } from '$lib/db/init.js'
   import { requestGoogleSignIn } from '$lib/features/google-calendar/GIS.js'
   import { signInAnonymously, getAdditionalUserInfo } from 'firebase/auth'
   import User from '$lib/db/models/User.js'
@@ -17,7 +18,7 @@
 
   async function allow (event: SubmitEvent) {
     event.preventDefault()
-    const { currentUser } = $firebaseAuth ?? {}
+    const { currentUser } = auth
     if (!currentUser?.email) return
     const { currentTarget } = event
     if (!(currentTarget instanceof HTMLFormElement)) return
@@ -29,8 +30,6 @@
 
   async function continueWithGoogle () {
     rememberAgentOauthReturn()
-    const auth = $firebaseAuth
-    if (!auth) return
     if (!auth.currentUser) {
       const result = await signInAnonymously(auth)
       if (getAdditionalUserInfo(result)?.isNewUser) {
@@ -51,7 +50,7 @@
 
   {#if !$authChecked}
     <p class="text-sm">Checking your account…</p>
-  {:else if $firebaseAuth?.currentUser?.email}
+  {:else if auth.currentUser?.email}
     {@const allowAction = `${page.url.pathname}${page.url.search}${page.url.search ? '&' : '?'}/allow`}
     <form method="POST" action={allowAction} onsubmit={allow}>
       <input type="hidden" name="idToken" value="" />
