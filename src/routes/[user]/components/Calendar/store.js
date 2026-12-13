@@ -9,22 +9,24 @@ export const calColumnWidth = derived(user, $user => $user.calColumnWidth || cal
 
 export const isCompact = writable(false) 
 
-export const timestampsColumnWidth = derived(isCompact, $isCompact =>
-  $isCompact ? WIDTHS.MOBILE_TIME_AXIS : WIDTHS.DESKTOP_TIME_AXIS
+export const compactTimeAxisWidth = writable(WIDTHS.MOBILE_TIME_AXIS) // measured from the month label, so it follows the font scale
+
+export const timeAxisWidth = derived([isCompact, compactTimeAxisWidth], ([$isCompact, $compactTimeAxisWidth]) =>
+  $isCompact ? $compactTimeAxisWidth : WIDTHS.DESKTOP_TIME_AXIS
 )
 
-export function calBodyClip (scrollRect, timestampsW, headerH) {
+export function calBodyClip (scrollRect, timeAxisWidth, headerH) {
   return {
-    left: scrollRect.left + timestampsW,
+    left: scrollRect.left + timeAxisWidth,
     right: scrollRect.right,
     top: scrollRect.top + headerH,
     bottom: scrollRect.bottom
   }
 }
 
-export function calHeaderClip (scrollRect, timestampsW, headerH) {
+export function calHeaderClip (scrollRect, timeAxisWidth, headerH) {
   return {
-    left: scrollRect.left + timestampsW,
+    left: scrollRect.left + timeAxisWidth,
     right: scrollRect.right,
     top: scrollRect.top,
     bottom: scrollRect.top + headerH

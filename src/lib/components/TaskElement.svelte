@@ -94,7 +94,7 @@
   import { calSnapInterval } from '$lib/store'
   import { lazyCallable } from '$lib/utils/svelteActions.js'
   import { calendarBlock, notesFS, titleFS } from '$lib/styles/reused.module.css'
-  import { pixelsPerHour, timestampsColumnWidth, headerHeight, calBodyClip } from '/src/routes/[user]/components/Calendar/store.js'
+  import { pixelsPerHour, timeAxisWidth, headerHeight, calBodyClip } from '/src/routes/[user]/components/Calendar/store.js'
   import { getContext } from 'svelte'
   
   const { Task, treesByID } = getContext('app')
@@ -112,7 +112,7 @@
   let hasIntersected = $state(false)
 
   function calClipRect () {
-    return calBodyClip($scrollCalRect(), $timestampsColumnWidth, $headerHeight)
+    return calBodyClip($scrollCalRect(), $timeAxisWidth, $headerHeight)
   }
 
   function cycle () {

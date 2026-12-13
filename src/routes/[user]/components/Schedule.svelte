@@ -30,11 +30,6 @@
     cleanupListeners()
   })
 
-  function onVisibilityChange ({ year, month }) {
-    let newDate = selectedDate.set({ month })
-    helper(newDate.set({ year }))
-  }
-
   function onChange (yyyyMMdd) {
     if (!yyyyMMdd) return
     helper(DateTime.fromISO(yyyyMMdd))
@@ -179,7 +174,6 @@
   <div class="basis-full flex flex-col bg-white" style:max-width={WIDTHS.PANEL_MAX + 'px'}>
     <div class="shrink-0">
       <DatePicker valueDT={selectedDate}
-        {onVisibilityChange}
         {onChange}
       />
     </div>

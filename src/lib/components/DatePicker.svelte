@@ -6,7 +6,6 @@
   let {
     valueDT = null,
     onChange = () => {},
-    onVisibilityChange = () => {},
     onclose = () => {}
   } = $props()
 
@@ -23,6 +22,11 @@
     return grid
   })
 
+  function changeVisibleMonth (monthDT) {
+    visibleMonthDT = monthDT
+    onChange(monthDT.toISODate())
+  }
+
   function selectDate (dayDT) {
     if (dayDT.toISODate() === valueDT?.toISODate()) {
       onChange('') 
@@ -34,13 +38,7 @@
 </script>
 
 <div class="w-[clamp(280px,100vw,380px)] p-2 user-select-none grid gap-y-2">
-  <MonthYearMenus dt={visibleMonthDT} onChange={newVal => {
-    const { year, month } = newVal
-    let dt = visibleMonthDT.set({ year })
-    dt = dt.set({ month })
-    visibleMonthDT = dt
-    onVisibilityChange({ year, month })
-  }} />
+  <MonthYearMenus dt={visibleMonthDT} onChange={changeVisibleMonth} />
 
   <div class="grid grid-cols-7 gap-1">
     {#each weekdays as day, i (i)}

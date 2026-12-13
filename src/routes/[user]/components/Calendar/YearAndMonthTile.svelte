@@ -1,5 +1,6 @@
 <script>
-  import { isCompact, timestampsColumnWidth } from './store.js'
+  import { isCompact, timeAxisWidth, compactTimeAxisWidth } from './store.js'
+  import { trackWidth } from '$lib/utils/svelteActions.js'
   import { HEIGHTS } from '$lib/utils/constants.js'
   import { ui } from '$lib/lang.svelte.ts'
 
@@ -16,7 +17,7 @@
 <div 
   class={['absolute top-0 left-0 z-3 select-none bg-[var(--cal-bg)]']}
   style:height="{height}px"
-  style:width="{$timestampsColumnWidth}px"
+  style:width="{$timeAxisWidth}px"
   style:border-right="1px solid var(--faint-color)"
   style:box-shadow="0 3px 3px -2px rgba(0, 0, 0, 0.1)"
 >
@@ -29,7 +30,7 @@
     ]}
     style:margin-top={$isCompact ? '' : `${HEIGHTS.ROOT_DROPZONE}rem`}
   >
-    <div class="uppercase">
+    <div use:trackWidth={width => $compactTimeAxisWidth = width} class="uppercase self-center shrink-0 min-w-[2ch] px-1 text-center whitespace-nowrap tabular-nums">
       {monthLabel}
     </div>
     {#if !$isCompact}

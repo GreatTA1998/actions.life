@@ -88,9 +88,11 @@
   <div style:margin-bottom="{marginBelow(i)}px">
     <RecursiveTask {...renderTask(child, depth + 1) }>
       {#snippet infoBadge ()}
-        <DateBadge iso={child.startDateISO} onclick={() => {
-          openTaskPopup(child)
-        }}/>
+        {#if child.startDateISO}
+          <DateBadge iso={child.startDateISO} onclick={() => {
+            openTaskPopup(child)
+          }}/>
+        {/if}
       {/snippet}
 
       {#snippet verticalTimeline ()}

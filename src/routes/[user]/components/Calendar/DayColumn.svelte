@@ -3,7 +3,7 @@
   import GcalEvent from '$lib/features/google-calendar/GCalEvent.svelte'
   import { getLocalY, snap } from '$lib/utils/core.js'
   import { DateTime } from 'luxon'
-  import { pixelsPerHour, calColumnWidth, headerHeight, timestampsColumnWidth, calBodyClip } from './store.js'
+  import { pixelsPerHour, calColumnWidth, headerHeight, timeAxisWidth, calBodyClip } from './store.js'
   import { timestamps, calSnapInterval, googleEventsByDate } from '$lib/store'
   import { getContext } from 'svelte'
 
@@ -46,7 +46,7 @@
 <div bind:this={dayColumn} class="relative select-none bg-[var(--cal-bg)]"
   {@attach registerDropzone({ 
     id: dropzoneID,
-    clipRectFunction: () => calBodyClip($scrollCalRect(), $timestampsColumnWidth, $headerHeight),
+    clipRectFunction: () => calBodyClip($scrollCalRect(), $timeAxisWidth, $headerHeight),
     onDrop () {
       return placeOnCal({
         startTime: minutesToHHmm(minutesSinceMidnight($draggedItem.y1, $calSnapInterval)),
