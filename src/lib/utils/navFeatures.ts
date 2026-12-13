@@ -5,6 +5,6 @@ import MsScheduleOutline from 'virtual:icons/material-symbols/schedule-outline'
 
 export const NAV_FEATURES = [
   { key: 'scheduleEnabled', label: 'Schedule', view: 'SCHEDULE', Icon: MsScheduleOutline },
-  { key: 'repeatEnabled', label: 'Repeat', view: 'ROUTINES', Icon: MsRepeat },
+  { key: 'repeatEnabled', label: 'Routines', view: 'ROUTINES', Icon: MsRepeat },
   { key: 'photoEnabled', label: 'Photo', view: 'PHOTOS', Icon: MsPhotoCameraBackOutline },
 ] as const
