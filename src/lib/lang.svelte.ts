@@ -1,8 +1,8 @@
 import { Settings } from 'luxon'
 
-export const LANG_KEY = 'al-lang'
-export const NOTICE_KEY = 'al-lang-notice' // 'pending' | 'done'
-export const SUPPORTED = ['en', 'ja', 'zh-TW'] as const
+const LANG_KEY = 'al-lang'
+const NOTICE_KEY = 'al-lang-notice' // 'pending' | 'done'
+const SUPPORTED = ['en', 'ja', 'zh-TW'] as const
 
 export type Lang = typeof SUPPORTED[number]
 
@@ -13,7 +13,7 @@ export const ui: { lang: Lang, notice: 'pending' | 'done' | 'unset', ready: bool
 })
 
 /** en, ja, zh-TW — index matches SUPPORTED */
-const S: Record<string, [string, string, string]> = {
+const STRINGS: Record<string, [string, string, string]> = {
   'home.headline': ['The zone of reliable execution', '確実に実行できるゾーン', '可靠執行的地帶'],
   'home.prose': [
     'See the full picture of your commitments. Reminders, events and projects all on one page.',
@@ -46,7 +46,7 @@ const S: Record<string, [string, string, string]> = {
  * Map BCP-47 / stored tags → Lang.
  * zh-TW / zh-Hant / zh-HK / zh-* → zh-TW (Simplified Chinese out of scope).
  */
-export function resolveLang (tag?: string): Lang | null {
+function resolveLang (tag?: string): Lang | null {
   if (!tag) return null
   const raw = String(tag).toLowerCase()
   if (raw === 'zh-tw' || raw.startsWith('zh-hant') || raw.startsWith('zh-hk') || raw === 'zh' || raw.startsWith('zh-')) {
@@ -56,7 +56,7 @@ export function resolveLang (tag?: string): Lang | null {
   return primary === 'en' || primary === 'ja' ? primary : null
 }
 
-export function detectBrowserLang (): Lang {
+function detectBrowserLang (): Lang {
   if (typeof navigator === 'undefined') return 'en'
   return resolveLang(navigator.languages?.[0] || navigator.language) || 'en'
 }
@@ -64,11 +64,11 @@ export function detectBrowserLang (): Lang {
 /** Detected (if supported) first, then the rest in SUPPORTED order. */
 export function orderedLangs (detected: string = detectBrowserLang()) {
   const first = resolveLang(detected) || 'en'
-  return [first, ...SUPPORTED.filter(l => l !== first)]
+  return [first, ...SUPPORTED.filter(option => option !== first)]
 }
 
 /** Supported non-en browser lang, else English. */
-export function offerLang (detected: string = detectBrowserLang()) {
+function offerLang (detected: string = detectBrowserLang()) {
   const lang = resolveLang(detected)
   return lang && lang !== 'en' ? lang : 'en'
 }
@@ -87,7 +87,7 @@ function write (key: string, val: string) {
   } catch { /* ignore */ }
 }
 
-export function applyLangDom (lang: Lang) {
+function applyLangDom (lang: Lang) {
   if (typeof document !== 'undefined') document.documentElement.lang = lang
   Settings.defaultLocale = lang
 }
@@ -110,11 +110,6 @@ export function revertToEnglish () {
   setLang('en', { source: 'user' })
 }
 
-export function dismissNotice () {
-  ui.notice = 'done'
-  write(NOTICE_KEY, 'done')
-}
-
 /** Call once on the client. Idempotent via ui.ready. */
 export function initLang () {
   if (ui.ready || typeof window === 'undefined') return
@@ -122,8 +117,8 @@ export function initLang () {
   if (saved) {
     ui.lang = saved
     applyLangDom(saved)
-    const n = read(NOTICE_KEY)
-    ui.notice = n === 'pending' || n === 'done' ? n : 'done'
+    const notice = read(NOTICE_KEY)
+    ui.notice = notice === 'pending' || notice === 'done' ? notice : 'done'
   } else {
     const offered = offerLang()
     setLang(offered, { source: offered === 'en' ? 'user' : 'auto' })
@@ -132,11 +127,11 @@ export function initLang () {
 }
 
 export function t (key: string, lang: string = ui.lang, vars?: Record<string, string | number>) {
-  const row = S[key]
-  const i = SUPPORTED.findIndex(l => l === lang)
-  let s = row ? (row[i] ?? row[0]) : key
+  const row = STRINGS[key]
+  const index = SUPPORTED.findIndex(option => option === lang)
+  let text = row ? (row[index] ?? row[0]) : key
   if (vars) {
-    for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v))
+    for (const [name, value] of Object.entries(vars)) text = text.split(`{${name}}`).join(String(value))
   }
-  return s
+  return text
 }

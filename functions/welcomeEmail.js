@@ -28,10 +28,10 @@ exports.sendWelcomeEmail = onDocumentWritten({
 
   const db = getFirestore(admin.app(), 'schema-compliant')
   const ref = db.doc('users/' + event.params.uid)
-  const claimed = await db.runTransaction(async (t) => {
-    const user = await t.get(ref)
+  const claimed = await db.runTransaction(async (transaction) => {
+    const user = await transaction.get(ref)
     if (!user.exists || user.get('welcomeEmailSentAt')) return false
-    t.update(ref, { welcomeEmailSentAt: FieldValue.serverTimestamp() })
+    transaction.update(ref, { welcomeEmailSentAt: FieldValue.serverTimestamp() })
     return true
   })
   if (!claimed) return

@@ -53,8 +53,8 @@ export class OAuthError extends Error {
 }
 
 export function formString (form: FormData, key: string) {
-  const v = form.get(key)
-  return typeof v === 'string' ? v : ''
+  const value = form.get(key)
+  return typeof value === 'string' ? value : ''
 }
 
 function b64 (value: unknown) {
@@ -119,7 +119,7 @@ function unauthorized (origin: string) {
   })
 }
 
-// POST only. src/routes/mcp/+server.js exports no GET, so SvelteKit answers it
+// POST only. src/routes/mcp/+server.ts exports no GET, so SvelteKit answers it
 // with 405 instead of a stateless SSE stream that would hang until the timeout.
 export async function handleMcp (request: Request) {
   let body
