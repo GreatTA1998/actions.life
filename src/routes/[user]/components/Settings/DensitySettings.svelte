@@ -7,7 +7,7 @@
   const { User } = getContext('app')
 
   const densityKey = $derived(
-    Object.entries(calendarDensity).find(([, d]) => d.pixelsPerHour === $user.pixelsPerHour)?.[0]
+    Object.entries(calendarDensity).find(([, density]) => density.pixelsPerHour === $user.pixelsPerHour)?.[0]
   )
   const densityOptions = Object.entries(calendarDensity).map(([key]) => ({
     value: key,
