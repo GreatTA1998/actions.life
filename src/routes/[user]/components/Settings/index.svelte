@@ -58,12 +58,10 @@
     </div>
 
     <div class={settingsGroup}>
-      <h2>Features</h2>
-      <div class="flex w-full max-w-[280px] flex-col rounded-lg border border-solid border-black/5 bg-white/60 px-3">
-        {#each NAV_FEATURES as { key, label, Icon }, i (key)}
-          {#if i > 0}<div class="h-px bg-black/5"></div>{/if}
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <h2>Features</h2>
+        {#each NAV_FEATURES as { key, label, Icon } (key)}
           <SimpleToggle
-            spread
             {Icon}
             {label}
             checked={$user[key] !== false}
