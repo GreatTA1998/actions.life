@@ -8,6 +8,7 @@
   import User from '$lib/db/models/User.js'
   import { calendarDensity } from '$lib/utils/constants.js'
   import { rememberAgentOauthReturn } from '$lib/features/agent-mcp/oauthReturn.ts'
+  import GoogleIdentityButton from '$lib/components/GoogleIdentityButton.svelte'
 
   let { form }: PageProps = $props()
 
@@ -62,8 +63,6 @@
       <button class="rounded-full border border-black/20 px-3.5 py-2.5 text-sm">Allow</button>
     </form>
   {:else}
-    <button type="button" class="rounded-full border border-black/20 px-3.5 py-2.5 text-sm" onclick={continueWithGoogle}>
-      Continue with Google
-    </button>
+    <GoogleIdentityButton onclick={continueWithGoogle} />
   {/if}
 </div>

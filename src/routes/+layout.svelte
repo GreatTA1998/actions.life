@@ -39,7 +39,8 @@
     authChecked.set(true) // from cookie, takes around 300 - 500ms
     authUser.set($firebaseAuth.currentUser)
 
-    if (page.url.pathname.startsWith('/auth') || page.url.pathname.startsWith('/oauth')) {
+    const { pathname } = page.url
+    if (pathname.startsWith('/auth') || pathname.startsWith('/oauth')) {
       loading.set(false)
       // let /auth/callback/+page.svelte handle redirecting
     }
