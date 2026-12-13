@@ -2,39 +2,60 @@
   import RecursiveTask from './RecursiveTask.svelte'
   import Dropzone from './Dropzone.svelte'
   import DateBadge from './DateBadge.svelte'
-  import TimelineRendererVisuals from './TimelineRendererVisuals.svelte'
-  import { trackHeight } from '$lib/utils/svelteActions.js'
   import { getRandomColor } from '$lib/utils/core.js'
   import { DateTime } from 'luxon'
   import { getContext } from 'svelte'
-  
-  let { 
-    children = [], 
-    depth, 
+
+  let {
+    children = [],
+    depth,
     parentID
   } = $props()
-  
+
   const { openTaskPopup } = getContext('task-popup')
 
-  const defaultPxPerDay = 0.4
-  const dropzoneHeight = 16
-  const squareHeight = 12.5
+  const pxPerDay = 0.4
+  const todayDotDistanceFromEnds = 6
   const debugColor = getRandomColor()
 
   let allSorted = $derived([...children].sort(chronologically))
-  let contentHeights = $state({})
-  let { 
-    dayDiffs, 
-    margins, 
-    pxPerDay, 
-    timeMarkerTop 
-  } = $derived.by(() => {
-    if (allSorted.length > 0 && Object.keys(contentHeights).length === allSorted.length) { // Ensure all children have reported heights before calculating spacing
-      return computeTimelineVars(contentHeights)
+  let lastDatedIndex = $derived(allSorted.findLastIndex(task => Boolean(task.startDateISO)))
+  let datedTasks = $derived(allSorted.slice(0, lastDatedIndex + 1))
+
+  // The browser's layout engine positions the line and the today dot against each checkbox,
+  // so they stay exact however tall a row is (notes, subtasks, dropzones).
+  function anchorName (task) {
+    return `--timeline-checkbox-${task.id}`
+  }
+
+  function daysBetween (fromISO, toISO) {
+    return DateTime.fromISO(toISO).diff(DateTime.fromISO(fromISO), 'days').days
+  }
+
+  function marginBelow (index) {
+    if (index >= lastDatedIndex) return 0
+    return Math.max(0, daysBetween(allSorted[index].startDateISO, allSorted[index + 1].startDateISO)) * pxPerDay
+  }
+
+  let todayDotTop = $derived.by(() => {
+    if (datedTasks.length === 0) return null
+
+    const todayISO = DateTime.now().toFormat('yyyy-MM-dd')
+    const nextIndex = datedTasks.findIndex(task => task.startDateISO >= todayISO)
+
+    if (nextIndex === -1) {
+      return `calc(anchor(${anchorName(datedTasks.at(-1))} bottom) + ${todayDotDistanceFromEnds}px)`
     }
-    else {
-      return { dayDiffs: {}, margins: {}, pxPerDay: defaultPxPerDay, timeMarkerTop: 0 }
-    }
+
+    const nextTask = datedTasks[nextIndex]
+    if (nextTask.startDateISO === todayISO) return `anchor(${anchorName(nextTask)} center)`
+    if (nextIndex === 0) return `calc(anchor(${anchorName(nextTask)} top) - ${todayDotDistanceFromEnds}px)`
+
+    const previousTask = datedTasks[nextIndex - 1]
+    const fraction = daysBetween(previousTask.startDateISO, todayISO) / daysBetween(previousTask.startDateISO, nextTask.startDateISO)
+    const previousBottom = `anchor(${anchorName(previousTask)} bottom)`
+    const nextTop = `anchor(${anchorName(nextTask)} top)`
+    return `calc(${previousBottom} + (${nextTop} - ${previousBottom}) * ${fraction})`
   })
 
   function chronologically (a, b) {
@@ -42,58 +63,6 @@
     else if (a.startDateISO) return -1
     else if (b.startDateISO) return 1
     else return 0
-  }
-
-  function computeTimelineVars () {   
-    const dayDiffs = {}
-    const margins = {}
-    let timeMarkerTop = 0
-    let pxPerDay = defaultPxPerDay
-
-    for (let i = 0; i <= allSorted.length - 2; i++) {
-      dayDiffs[i] = getDayDiff(i, i+1)
-    }
-
-    for (let i = 0; i <= allSorted.length - 2; i++) {
-      if (i == allSorted.length - 1) margins[i] = 0
-      else {
-        margins[i] = dayDiffs[i] * pxPerDay
-      }
-    }
-
-    // compute time marker
-    const n = allSorted.length
-    if (n > 0) {
-      const d1 = DateTime.now()
-      const d2 = DateTime.fromISO(allSorted[0].startDateISO)
-      const diff = d1.diff(d2).as('days')
-      
-      if (diff < 0) timeMarkerTop = -6 // cap at the top border limit
-      
-      else if (DateTime.now().toFormat('yyyy-MM-dd') > allSorted[n-1].startDateISO) {
-        let totalHeight = 0
-        for (let i = 0; i <= n - 2; i++) {
-          totalHeight += contentHeights[i] + dropzoneHeight + margins[i]
-        }
-        timeMarkerTop = totalHeight + squareHeight + 6 // 6 is the height of each stem
-      } 
-      else {
-        timeMarkerTop = diff * pxPerDay  + squareHeight/2
-      }
-    }
-    return { dayDiffs, margins, pxPerDay, timeMarkerTop }
-  } 
-  
-  function getDayDiff (i, j) {
-    const iso1 = allSorted[i].startDateISO
-    const iso2 = allSorted[j].startDateISO
-
-    if (!iso1 || !iso2) return 1 // was null
-    else {
-      const dt1 = DateTime.fromISO(iso1)
-      const dt2 = DateTime.fromISO(iso2)
-      return dt2.diff(dt1).as('days')
-    }
   }
 
   function dzProps (i) {
@@ -116,7 +85,7 @@
 {#each allSorted as child, i (child.id)}
   <Dropzone {...dzProps(i)} />
 
-  <div style:margin-bottom="{margins[i]}px" use:trackHeight={h => contentHeights[i] = h}>
+  <div style:margin-bottom="{marginBelow(i)}px">
     <RecursiveTask {...renderTask(child, depth + 1) }>
       {#snippet infoBadge ()}
         <DateBadge iso={child.startDateISO} onclick={() => {
@@ -125,8 +94,44 @@
       {/snippet}
 
       {#snippet verticalTimeline ()}
-        <TimelineRendererVisuals {i} sorted={allSorted} {dayDiffs} {pxPerDay} {timeMarkerTop} {squareHeight} />
+        <div class="absolute inset-0 pointer-events-none" style:anchor-name={anchorName(child)}></div>
       {/snippet}
     </RecursiveTask>
   </div>
 {/each}
+
+{#each datedTasks.slice(1) as task, i (task.id)}
+  <div class="timeline-line"
+    style:left="anchor({anchorName(task)} center)"
+    style:top="anchor({anchorName(datedTasks[i])} bottom)"
+    style:bottom="anchor({anchorName(task)} top)"
+  ></div>
+{/each}
+
+{#if todayDotTop}
+  <div class="today-dot"
+    style:left="anchor({anchorName(datedTasks[0])} center)"
+    style:top={todayDotTop}
+  ></div>
+{/if}
+
+<style>
+  .timeline-line {
+    pointer-events: none;
+    position: absolute;
+    transform: translateX(-50%);
+    width: 1px;
+    background-color: rgb(240, 240, 240);
+  }
+
+  .today-dot {
+    pointer-events: none;
+    position: absolute;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: var(--location-indicator-color, #ff5722);
+  }
+</style>
