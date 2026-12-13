@@ -137,7 +137,7 @@
     pickZone()
     const zone = zones.get($bestDropzoneID)
     if (zone) {
-      zone.onDrop()
+      zone.onDrop($draggedItem.id)
       playSound('tap', 0.125)
     }
   }

@@ -156,10 +156,12 @@
         {/each}
       {/if}
 
-      <Dropzone {...dzProps(n)} 
-        extraClass="ghost-negative"
-        extraStyle="left: {indent()}; right: 0; z-index: {depth}" 
-      />
+      {#if task.childrenLayout !== 'timeline'}
+        <Dropzone {...dzProps(n)} 
+          extraClass="ghost-negative"
+          extraStyle="left: {indent()}; right: 0; z-index: {depth}" 
+        />
+      {/if}
     {/if}
   </div>
 </div>
