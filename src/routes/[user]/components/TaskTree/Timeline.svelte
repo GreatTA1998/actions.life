@@ -2,8 +2,6 @@
   import RecursiveTask from './RecursiveTask.svelte'
   import Dropzone from './Dropzone.svelte'
   import DateBadge from './DateBadge.svelte'
-  import TimelineRendererVisuals from './TimelineRendererVisuals.svelte'
-  import { trackHeight } from '$lib/utils/svelteActions.js'
   import { getRandomColor } from '$lib/utils/core.js'
   import { DateTime } from 'luxon'
   import { getContext } from 'svelte'
@@ -17,57 +15,48 @@
   const { openTaskPopup } = getContext('task-popup')
 
   const pxPerDay = 0.4
-  const dropzoneHeight = 16
-  const stemHeight = 6
+  const todayDotDistanceFromEnds = 6
   const debugColor = getRandomColor()
 
   let allSorted = $derived([...children].sort(chronologically))
   let lastDatedIndex = $derived(allSorted.findLastIndex(task => Boolean(task.startDateISO)))
-  let contentHeights = $state({})
+  let datedTasks = $derived(allSorted.slice(0, lastDatedIndex + 1))
+
+  // The browser's layout engine positions the line and the today dot against each checkbox,
+  // so they stay exact however tall a row is (notes, subtasks, dropzones).
+  function anchorName (task) {
+    return `--timeline-checkbox-${task.id}`
+  }
 
   function daysBetween (fromISO, toISO) {
     return DateTime.fromISO(toISO).diff(DateTime.fromISO(fromISO), 'days').days
   }
 
-  let layout = $derived.by(() => {
-    const margins = []
-    const lineHeights = []
+  function marginBelow (index) {
+    if (index >= lastDatedIndex) return 0
+    return Math.max(0, daysBetween(allSorted[index].startDateISO, allSorted[index + 1].startDateISO)) * pxPerDay
+  }
 
-    for (let i = 0; i < allSorted.length; i++) {
-      if (i < lastDatedIndex) {
-        const days = Math.max(0, daysBetween(allSorted[i].startDateISO, allSorted[i + 1].startDateISO))
-        const margin = days * pxPerDay
-        margins[i] = margin
-        lineHeights[i] = (contentHeights[allSorted[i].id] ?? 0) + dropzoneHeight + margin
-      } else {
-        margins[i] = 0
-        lineHeights[i] = 0
-      }
-    }
-
-    return { margins, lineHeights }
-  })
-
-  function markerTopFor (index) {
-    if (lastDatedIndex < 0 || index > lastDatedIndex) return null
+  let todayDotTop = $derived.by(() => {
+    if (datedTasks.length === 0) return null
 
     const todayISO = DateTime.now().toFormat('yyyy-MM-dd')
-    const taskISO = allSorted[index].startDateISO
+    const nextIndex = datedTasks.findIndex(task => task.startDateISO >= todayISO)
 
-    if (index === 0 && todayISO < taskISO) return `-${stemHeight}px`
-    if (index === lastDatedIndex && todayISO > taskISO) return `calc(100% + ${stemHeight}px)`
-    if (todayISO === taskISO && (index === 0 || allSorted[index - 1].startDateISO !== todayISO)) return '50%'
-
-    if (index < lastDatedIndex) {
-      const nextISO = allSorted[index + 1].startDateISO
-      if (todayISO > taskISO && todayISO < nextISO) {
-        const fraction = daysBetween(taskISO, todayISO) / daysBetween(taskISO, nextISO)
-        return `calc(50% + ${fraction * layout.lineHeights[index]}px)`
-      }
+    if (nextIndex === -1) {
+      return `calc(anchor(${anchorName(datedTasks.at(-1))} bottom) + ${todayDotDistanceFromEnds}px)`
     }
 
-    return null
-  }
+    const nextTask = datedTasks[nextIndex]
+    if (nextTask.startDateISO === todayISO) return `anchor(${anchorName(nextTask)} center)`
+    if (nextIndex === 0) return `calc(anchor(${anchorName(nextTask)} top) - ${todayDotDistanceFromEnds}px)`
+
+    const previousTask = datedTasks[nextIndex - 1]
+    const fraction = daysBetween(previousTask.startDateISO, todayISO) / daysBetween(previousTask.startDateISO, nextTask.startDateISO)
+    const previousBottom = `anchor(${anchorName(previousTask)} bottom)`
+    const nextTop = `anchor(${anchorName(nextTask)} top)`
+    return `calc(${previousBottom} + (${nextTop} - ${previousBottom}) * ${fraction})`
+  })
 
   function chronologically (a, b) {
     if (a.startDateISO && b.startDateISO) return a.startDateISO.localeCompare(b.startDateISO)
@@ -96,7 +85,7 @@
 {#each allSorted as child, i (child.id)}
   <Dropzone {...dzProps(i)} />
 
-  <div style:margin-bottom="{layout.margins[i]}px" use:trackHeight={height => contentHeights[child.id] = height}>
+  <div style:margin-bottom="{marginBelow(i)}px">
     <RecursiveTask {...renderTask(child, depth + 1) }>
       {#snippet infoBadge ()}
         <DateBadge iso={child.startDateISO} onclick={() => {
@@ -105,13 +94,44 @@
       {/snippet}
 
       {#snippet verticalTimeline ()}
-        <TimelineRendererVisuals
-          isFirst={i === 0 && lastDatedIndex >= 0}
-          isLast={i === lastDatedIndex}
-          lineHeight={layout.lineHeights[i]}
-          markerTop={markerTopFor(i)}
-        />
+        <div class="absolute inset-0 pointer-events-none" style:anchor-name={anchorName(child)}></div>
       {/snippet}
     </RecursiveTask>
   </div>
 {/each}
+
+{#each datedTasks.slice(1) as task, i (task.id)}
+  <div class="timeline-line"
+    style:left="anchor({anchorName(task)} center)"
+    style:top="anchor({anchorName(datedTasks[i])} bottom)"
+    style:bottom="anchor({anchorName(task)} top)"
+  ></div>
+{/each}
+
+{#if todayDotTop}
+  <div class="today-dot"
+    style:left="anchor({anchorName(datedTasks[0])} center)"
+    style:top={todayDotTop}
+  ></div>
+{/if}
+
+<style>
+  .timeline-line {
+    pointer-events: none;
+    position: absolute;
+    transform: translateX(-50%);
+    width: 1px;
+    background-color: rgb(240, 240, 240);
+  }
+
+  .today-dot {
+    pointer-events: none;
+    position: absolute;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: var(--location-indicator-color, #ff5722);
+  }
+</style>
