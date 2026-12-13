@@ -1,5 +1,5 @@
 <script>
-  import { isCompact, timestampsColumnWidth } from './store.js'
+  import { isCompact, timestampsColumnWidth, compactTimeAxisWidth } from './store.js'
   import { HEIGHTS } from '$lib/utils/constants.js'
   import { ui } from '$lib/lang.svelte.ts'
 
@@ -29,7 +29,7 @@
     ]}
     style:margin-top={$isCompact ? '' : `${HEIGHTS.ROOT_DROPZONE}rem`}
   >
-    <div class="uppercase">
+    <div bind:clientWidth={$compactTimeAxisWidth} class="uppercase self-center shrink-0 min-w-[2ch] px-1 text-center whitespace-nowrap tabular-nums">
       {monthLabel}
     </div>
     {#if !$isCompact}

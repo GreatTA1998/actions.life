@@ -18,7 +18,7 @@
     <div 
       class={[
         'absolute z-2 left-0 right-0 text-center',
-        'text-xs text-neutral-700 bg-[var(--cal-bg)] select-none'
+        'text-xs text-neutral-700 bg-[var(--cal-bg)] select-none whitespace-nowrap tabular-nums'
       ]} 
       style="top: {minutes(timestamp) * ($pixelsPerHour / 60)}px;"
     >

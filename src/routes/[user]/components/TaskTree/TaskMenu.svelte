@@ -35,15 +35,16 @@
   {/snippet}
 
   {#snippet content ()}
-    <div class="flex flex-col items-start p-2 gap-y-2">
+    <div class="flex flex-col divide-y divide-solid divide-black/5 p-2">
       <SimpleToggle
+        spread
         checked={task.childrenLayout === 'timeline'}
         onchange={e => Task.update({ id: task.id, kvChanges: { childrenLayout: e.target.checked ? 'timeline' : 'normal' } })}
-        label="Display subtasks as timeline"
+        label="Timeline view"
       />
 
       <button onclick={() => Task.archiveTree(task) }
-        class="text-left gap-x-[6px] text-neutral-600" 
+        class="h-8 text-left gap-x-[6px] whitespace-nowrap text-neutral-600" 
       >
         <MslInventory2Outline style="font-size: 1.125rem"/>
         Archive from list

@@ -15,8 +15,6 @@
   }
 
   function formatRelativeTime (dateStr) {
-    if (!dateStr) return 'select date'
-
     const today = DateTime.now().startOf('day')
     const target = DateTime.fromISO(dateStr).startOf('day')
     const days = Math.round(target.diff(today, 'days').days)
@@ -34,14 +32,16 @@
   } 
 </script>
 
-<button {onclick} 
-  class={[
-    'text-xs whitespace-nowrap shrink-0 py-[2px] px-[4px] rounded-[6px]',
-    'text-center flex items-center',
-    ((isPast(iso) && !isToday(iso)) || !iso)
-      ? 'bg-[rgb(231,231,231)] text-[grey]'
-      : 'bg-[hsla(0,100%,0%,0.6)] text-white'
-  ]}
->
-  {formatRelativeTime(iso)}
-</button>
+{#if iso}
+  <button {onclick} 
+    class={[
+      'text-xs whitespace-nowrap shrink-0 py-[2px] px-[4px] rounded-[6px]',
+      'text-center flex items-center',
+      isPast(iso) && !isToday(iso)
+        ? 'bg-[rgb(231,231,231)] text-[grey]'
+        : 'bg-[hsla(0,100%,0%,0.6)] text-white'
+    ]}
+  >
+    {formatRelativeTime(iso)}
+  </button>
+{/if}

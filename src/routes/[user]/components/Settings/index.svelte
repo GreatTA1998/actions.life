@@ -11,6 +11,7 @@
   import AddAccount from '$lib/features/google-calendar/AddAccount.svelte'
   import GCalDashboard from '$lib/features/google-calendar/GCalDashboard.svelte'
   import GithubButton from '$lib/components/GithubButton.svelte'
+  import SimpleToggle from '$lib/components/SimpleToggle.svelte'
   import SegmentedSwitch from '$lib/components/SegmentedSwitch.svelte'
   import { exportBtn } from '$lib/styles/reused.module.css'
   import { signOut } from 'firebase/auth'
@@ -58,12 +59,15 @@
 
     <div class={settingsGroup}>
       <h2>Features</h2>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-col divide-y divide-solid divide-black/5 rounded-lg border border-solid border-black/5 bg-white/60 px-3">
         {#each NAV_FEATURES as { key, label, Icon } (key)}
-          <button onclick={() => User.update({ [key]: $user[key] === false })} class={['inline-flex items-center gap-1.5 rounded-md border border-solid border-black/5 px-3 py-1.5 text-sm font-medium', $user[key] !== false ? 'bg-white text-gray-700 core-shadow cast-shadow' : 'bg-black/5 text-gray-400']}>
-            <Icon style="font-size: 1.25rem" />
+          <SimpleToggle
+            spread
+            {Icon}
             {label}
-          </button>
+            checked={$user[key] !== false}
+            onchange={event => User.update({ [key]: event.target.checked })}
+          />
         {/each}
       </div>
     </div>
