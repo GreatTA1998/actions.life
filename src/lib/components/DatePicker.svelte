@@ -24,7 +24,7 @@
 
   function changeVisibleMonth (monthDT) {
     visibleMonthDT = monthDT
-    if (valueDT) onChange(monthDT.toISODate())
+    onChange(monthDT.toISODate())
   }
 
   function selectDate (dayDT) {
