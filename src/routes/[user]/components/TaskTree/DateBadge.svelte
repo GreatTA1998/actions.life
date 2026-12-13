@@ -32,16 +32,14 @@
   } 
 </script>
 
-{#if iso}
-  <button {onclick} 
-    class={[
-      'text-xs whitespace-nowrap shrink-0 py-[2px] px-[4px] rounded-[6px]',
-      'text-center flex items-center',
-      isPast(iso) && !isToday(iso)
-        ? 'bg-[rgb(231,231,231)] text-[grey]'
-        : 'bg-[hsla(0,100%,0%,0.6)] text-white'
-    ]}
-  >
-    {formatRelativeTime(iso)}
-  </button>
-{/if}
+<button {onclick} 
+  class={[
+    'text-xs whitespace-nowrap shrink-0 py-[2px] px-[4px] rounded-[6px]',
+    'text-center flex items-center',
+    isPast(iso) && !isToday(iso)
+      ? 'bg-[rgb(231,231,231)] text-[grey]'
+      : 'bg-[hsla(0,100%,0%,0.6)] text-white'
+  ]}
+>
+  {formatRelativeTime(iso)}
+</button>

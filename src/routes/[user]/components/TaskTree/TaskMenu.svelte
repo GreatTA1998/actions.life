@@ -46,7 +46,7 @@
       <div class="my-1 h-px bg-black/10"></div>
 
       <button onclick={() => Task.archiveTree(task) }
-        class="h-8 w-full justify-between gap-x-4 whitespace-nowrap rounded-md text-neutral-600 hover:bg-black/5"
+        class="h-8 w-full justify-between gap-x-4 whitespace-nowrap rounded-md text-neutral-600"
       >
         Archive from list
         <span class="flex w-9 shrink-0 justify-center">

@@ -14,7 +14,7 @@ export function lazyCallable (callback, { once = false, rootMargin = '0px', thre
 
 export function trackWidth (node, onWidthChange) {
   const ro = new ResizeObserver(entries => {
-    const exactWidth = entries[0].contentRect.width
+    const exactWidth = entries[0].borderBoxSize[0].inlineSize
     onWidthChange(exactWidth)
     
     // crazy that boundingClientRect flickers between integers and decimals
