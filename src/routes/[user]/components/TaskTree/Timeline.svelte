@@ -12,7 +12,10 @@
     parentID
   } = $props()
 
+  const { Task } = getContext('app')
   const { openTaskPopup } = getContext('task-popup')
+  const { computeOrderValue } = getContext('drag-drop')
+  const { indent } = getContext('list-config')
 
   const pxPerDay = 0.4
   const todayDotDistanceFromEnds = 6
@@ -59,10 +62,37 @@
   })
 
   function chronologically (a, b) {
-    if (a.startDateISO && b.startDateISO) return a.startDateISO.localeCompare(b.startDateISO)
+    if (a.startDateISO && b.startDateISO) return a.startDateISO.localeCompare(b.startDateISO) || (a.orderValue - b.orderValue)
     else if (a.startDateISO) return -1
     else if (b.startDateISO) return 1
-    else return 0
+    else return a.orderValue - b.orderValue
+  }
+
+  function startDateISOForDrop (i) {
+    const next = allSorted[i]
+    if (next) {
+      if (next.startDateISO) return DateTime.fromISO(next.startDateISO).minus({ days: 1 }).toISODate()
+      return ''
+    }
+    const last = allSorted.at(-1)
+    if (last?.startDateISO) return DateTime.fromISO(last.startDateISO).plus({ days: 1 }).toISODate()
+    return ''
+  }
+
+  function dropOnTimeline (i) {
+    return (draggedID) => {
+      if (allSorted[i]?.id === draggedID || allSorted[i - 1]?.id === draggedID) return
+      return Task.update({
+        id: draggedID,
+        kvChanges: {
+          parentID,
+          orderValue: computeOrderValue(i, allSorted),
+          startDateISO: startDateISOForDrop(i),
+          startTime: '',
+          onList: true
+        }
+      })
+    }
   }
 
   function dzProps (i) {
@@ -83,7 +113,7 @@
 </script>
 
 {#each allSorted as child, i (child.id)}
-  <Dropzone {...dzProps(i)} />
+  <Dropzone {...dzProps(i)} onDrop={dropOnTimeline(i)} />
 
   <div style:margin-bottom="{marginBelow(i)}px">
     <RecursiveTask {...renderTask(child, depth + 1) }>
@@ -101,6 +131,11 @@
     </RecursiveTask>
   </div>
 {/each}
+
+<Dropzone {...dzProps(allSorted.length)} onDrop={dropOnTimeline(allSorted.length)}
+  extraClass="ghost-negative"
+  extraStyle="left: {indent()}; right: 0; z-index: {depth}"
+/>
 
 {#each datedTasks.slice(1) as task, i (task.id)}
   <div class="timeline-line"
