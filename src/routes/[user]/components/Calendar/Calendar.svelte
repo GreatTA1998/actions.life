@@ -7,7 +7,7 @@
 
   import { createCalendarService } from './service-v2'
   import { originDT, TOTAL_COLUMNS } from './constants.js'
-  import { headerHeight, pixelsPerHour, timestampsColumnWidth, calColumnWidth } from './store.js'
+  import { headerHeight, pixelsPerHour, timeAxisWidth, calColumnWidth } from './store.js'
   import { getAllGCalEvents } from '$lib/features/google-calendar/gcal.js'
   import { jumpToToday } from './autoScrolling.js'
   import { trackHeight } from '$lib/utils/svelteActions.js'
@@ -107,7 +107,7 @@
 
     <div id="scroll-parent" bind:this={scrollParent} data-drag-origin="cal"
       use:jumpToToday class="relative hide-scrollbar bg-[var(--cal-bg)]" style:overflow="auto" 
-      on:scroll={e => scrollX = e.target.scrollLeft + $timestampsColumnWidth }
+      on:scroll={e => scrollX = e.target.scrollLeft + $timeAxisWidth }
     >
       <div style:width="{TOTAL_COLUMNS * COLUMN_WIDTH}px" class="relative flex">
         <Timestamps class="sticky left-0" style="margin-top: {$headerHeight}px; height: {24 * $pixelsPerHour}px;"/>
