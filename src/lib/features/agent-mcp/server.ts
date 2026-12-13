@@ -230,18 +230,12 @@ async function createTask (uid: string, input: McpTaskInput) {
   return present(task)
 }
 
-async function updateTask (uid: string, input: McpTaskInput & { id: string }) {
-  if (input.parentID) throw new Error('Changing parent is not supported')
-  const [task, user] = await Promise.all([getTask(uid, input.id), loadUser(uid)])
-  const changes: McpTaskInput & { treeISOs?: string[] } = {}
-  if (input.name !== undefined) changes.name = input.name
-  if (input.notes !== undefined) changes.notes = input.notes
-  if (input.isDone !== undefined) changes.isDone = input.isDone
-  if (input.onList !== undefined) changes.onList = input.onList
-  if (input.startTime !== undefined) changes.startTime = input.startTime
-  if (input.duration !== undefined) changes.duration = input.duration
-  if (input.startDateISO !== undefined) changes.startDateISO = input.startDateISO
-  if (input.timeZone !== undefined) changes.timeZone = input.timeZone
+async function updateTask (uid: string, { id, parentID, ...fields }: McpTaskInput & { id: string }) {
+  if (parentID) throw new Error('Changing parent is not supported')
+  const [task, user] = await Promise.all([getTask(uid, id), loadUser(uid)])
+  const changes: McpTaskInput & { treeISOs?: string[] } = Object.fromEntries(
+    Object.entries(fields).filter(([, value]) => value !== undefined)
+  )
   if (changes.startDateISO !== undefined) changes.startDateISO = assertIsoDate(changes.startDateISO)
   if (user.simpleMode) {
     if (changes.startDateISO) changes.onList = false
