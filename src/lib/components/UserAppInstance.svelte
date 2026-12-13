@@ -56,17 +56,18 @@
       <PopoverInputContext>
         <TaskPopupContext>
           <div style:height="100%">
+            <div class="h-full" hidden={$activeView !== 'CALENDAR'}>
+              <ListCalendar />
+            </div>
             {#if $activeView === 'SETTINGS'}
               <Settings />
-            {:else if $activeView === 'CALENDAR'}
-              <ListCalendar />
-            {:else if $activeView === 'SCHEDULE'}
+            {:else if $activeView === 'SCHEDULE' && $user.scheduleEnabled !== false}
               <Schedule />
-            {:else if $activeView === 'ROUTINES'}
+            {:else if $activeView === 'ROUTINES' && $user.repeatEnabled !== false}
               <TemplateContext>
                 <HabitsTab />
               </TemplateContext>
-            {:else if $activeView === 'PHOTOS'}
+            {:else if $activeView === 'PHOTOS' && $user.photoEnabled !== false}
               <PhotoGrid />
             {/if}
           </div> 

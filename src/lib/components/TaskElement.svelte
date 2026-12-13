@@ -25,7 +25,7 @@
     `}
     style:min-height={`calc(${titleFS} + var(--left-padding) * 2)`}
     style:background-image={hasIntersected && task.imageDownloadURL ? `url(${task.imageDownloadURL})` : 'none'}
-    use:lazyCallable={() => hasIntersected = true}
+    {@attach lazyCallable(() => hasIntersected = true, { once: true })}
   >
     <div class="shrink-0"
       style:padding="var(--left-padding)"

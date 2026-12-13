@@ -9,6 +9,7 @@
   import { translateJSConstantsToCSSVariables } from '$lib/utils/constants.js'
   import { fade } from 'svelte/transition'
   import LoadingLogo from '$lib/components/LoadingLogo.svelte'
+  import { initLang } from '$lib/lang.svelte.ts'
   import '@fontsource-variable/inter'
   import 'virtual:uno.css'
   import 'normalize.css/normalize.css'
@@ -29,6 +30,7 @@
     loadSounds()
 
     translateJSConstantsToCSSVariables()
+    initLang()
 
     onAuthStateChanged($firebaseAuth, onResult, onError)
   })
@@ -37,13 +39,10 @@
     authChecked.set(true) // from cookie, takes around 300 - 500ms
     authUser.set($firebaseAuth.currentUser)
 
-    if (page.url.pathname.startsWith('/auth/callback')) {
+    const { pathname } = page.url
+    if (pathname.startsWith('/auth') || pathname.startsWith('/oauth')) {
       loading.set(false)
       // let /auth/callback/+page.svelte handle redirecting
-    }
-
-    else if (page.url.pathname.startsWith('/auth')) {
-      loading.set(false)
     }
   
     else if (!resultUser) {

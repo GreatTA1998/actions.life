@@ -32,7 +32,7 @@
   {#if tap}
     <div class={['hand', visible ? 'opacity-100' : 'opacity-0']}>
       <div bind:this={slot}>
-        <img class="finger" src={finger} alt="" />
+        <img class="finger" src={finger} />
       </div>
     </div>
     {#key pulse}
