@@ -6,7 +6,7 @@
   const { User } = getContext('app')
 </script>
 
-<div class="flex flex-col gap-y-1">
+<div class="flex items-center gap-3">
   <div class="text-sm text-gray-600">
     Snap to
   </div>

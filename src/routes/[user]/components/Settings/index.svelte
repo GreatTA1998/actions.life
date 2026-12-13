@@ -59,8 +59,9 @@
 
     <div class={settingsGroup}>
       <h2>Features</h2>
-      <div class="flex flex-col divide-y divide-solid divide-black/5 rounded-lg border border-solid border-black/5 bg-white/60 px-3">
-        {#each NAV_FEATURES as { key, label, Icon } (key)}
+      <div class="flex w-full max-w-[280px] flex-col rounded-lg border border-solid border-black/5 bg-white/60 px-3">
+        {#each NAV_FEATURES as { key, label, Icon }, i (key)}
+          {#if i > 0}<div class="h-px bg-black/5"></div>{/if}
           <SimpleToggle
             spread
             {Icon}

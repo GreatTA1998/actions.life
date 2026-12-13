@@ -35,7 +35,7 @@
   {/snippet}
 
   {#snippet content ()}
-    <div class="flex flex-col divide-y divide-solid divide-black/5 p-2">
+    <div class="flex flex-col p-2">
       <SimpleToggle
         spread
         checked={task.childrenLayout === 'timeline'}
@@ -43,11 +43,15 @@
         label="Timeline view"
       />
 
+      <div class="my-1 h-px bg-black/10"></div>
+
       <button onclick={() => Task.archiveTree(task) }
-        class="h-8 text-left gap-x-[6px] whitespace-nowrap text-neutral-600" 
+        class="h-8 w-full justify-between gap-x-4 whitespace-nowrap rounded-md text-neutral-600 hover:bg-black/5"
       >
-        <MslInventory2Outline style="font-size: 1.125rem"/>
         Archive from list
+        <span class="flex w-9 shrink-0 justify-center">
+          <MslInventory2Outline style="font-size: 1.125rem"/>
+        </span>
       </button>
     </div>
   {/snippet}
