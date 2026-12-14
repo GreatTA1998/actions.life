@@ -122,6 +122,10 @@
           <DateBadge iso={child.startDateISO} onclick={() => {
             openTaskPopup(child)
           }}/>
+        {:else}
+          <button onclick={() => openTaskPopup(child)}
+            class="shrink-0 w-[28px] h-[20px] rounded-[6px] border border-dashed border-[rgb(190,190,190)]"
+          ></button>
         {/if}
       {/snippet}
 
