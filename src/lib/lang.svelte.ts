@@ -27,7 +27,7 @@ const STRINGS: Record<string, [string, string, string]> = {
     '警告：不支援的瀏覽器。請使用最新版 Chrome 或 Safari（iOS 26 以上）。'
   ],
   'home.loadingDemo': ['Loading demo account...', 'デモアカウントを読み込み中...', '正在載入示範帳號...'],
-  'home.card.create': ['Click to create tasks', 'クリックしてタスクを作成', '點一下就能建立任務'],
+  'home.card.create': ['Click to create subtasks', 'クリックしてサブタスクを作成', '點一下就能建立子任務'],
   'home.card.drag': ['Drag to move and schedule', 'ドラッグして移動・予定を入れる', '拖曳來移動並排程'],
   'home.card.connect': ['Customize and integrate', 'カスタムと連携', '自訂與整合'],
   'footer.inOffice': ['In Tokyo office', '東京オフィス対応中', '東京辦公室服務中'],
