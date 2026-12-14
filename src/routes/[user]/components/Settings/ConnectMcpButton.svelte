@@ -3,6 +3,7 @@
   import MsSmartToyOutline from 'virtual:icons/material-symbols/smart-toy-outline'
 
   const setupPrompt = 'Set me up on actions.life: ' + window.location.origin + '/mcp.md'
+  let { compact = false }: { compact?: boolean } = $props()
   let popupOpen = $state(false)
   let copied = $state(false)
 
@@ -13,10 +14,13 @@
 </script>
 
 <button
-  class="flex items-center self-start gap-[10px] py-[7px] pl-[11px] pr-[14px] text-[0.875rem] font-semibold text-[var(--logo-twig-color)] bg-[linear-gradient(135deg,#fff7f0,#f8e7d8)] border border-solid border-[rgb(179,79,27,0.3)] rounded-[10px]"
+  class={[
+    'flex items-center self-start font-semibold text-[var(--logo-twig-color)] bg-[linear-gradient(135deg,#fff7f0,#f8e7d8)] border border-solid border-[rgb(179,79,27,0.3)]',
+    compact ? 'gap-[6px] px-[8px] py-[4px] text-[0.75rem] rounded-[6px] whitespace-nowrap' : 'gap-[10px] py-[7px] pl-[11px] pr-[14px] text-[0.875rem] rounded-[10px]'
+  ]}
   onclick={() => popupOpen = true}
 >
-  <MsSmartToyOutline style="font-size: 1.375rem" />
+  <MsSmartToyOutline style="font-size: {compact ? '1rem' : '1.375rem'}" />
   <span>Connect MCP server</span>
 </button>
 
