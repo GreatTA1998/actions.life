@@ -15,7 +15,6 @@
   } = $props()
 
   const { Task } = getContext('app')
-  const { openTaskPopup } = getContext('task-popup')
   const { computeOrderValue } = getContext('drag-drop')
   const { indent } = getContext('list-config')
 
@@ -120,26 +119,25 @@
   <div style:margin-bottom="{marginBelow(i)}px">
     <RecursiveTask {...renderTask(child, depth + 1) }>
       {#snippet infoBadge ()}
-        {#if child.startDateISO}
-          <DateBadge iso={child.startDateISO} onclick={() => {
-            openTaskPopup(child)
-          }}/>
-        {:else}
-          <PopoverMenu>
-            {#snippet activator ({ anchorName, open })}
+        <PopoverMenu>
+          {#snippet activator ({ anchorName, open })}
+            {#if child.startDateISO}
+              <DateBadge iso={child.startDateISO} onclick={open} style="anchor-name: {anchorName}"/>
+            {:else}
               <button onclick={open} style:anchor-name={anchorName}
                 class="shrink-0 w-[28px] h-[20px] rounded-[6px] border border-dashed border-[rgb(190,190,190)]"
               ></button>
-            {/snippet}
+            {/if}
+          {/snippet}
 
-            {#snippet content ({ close })}
-              <DatePicker
-                onChange={startDateISO => Task.update({ id: child.id, kvChanges: { startDateISO } })}
-                onclose={close}
-              />
-            {/snippet}
-          </PopoverMenu>
-        {/if}
+          {#snippet content ({ close })}
+            <DatePicker
+              valueDT={child.startDateISO ? DateTime.fromISO(child.startDateISO) : null}
+              onChange={startDateISO => Task.update({ id: child.id, kvChanges: { startDateISO } })}
+              onclose={close}
+            />
+          {/snippet}
+        </PopoverMenu>
       {/snippet}
 
       {#snippet verticalTimeline ()}

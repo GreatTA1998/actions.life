@@ -2,7 +2,7 @@
   import { DateTime } from 'luxon'
   import { round } from '$lib/utils/core.js'
 
-  let { iso, onclick } = $props()
+  let { iso, onclick, style } = $props()
 
   function isPast (iso) {
     const dt = DateTime.fromISO(iso)
@@ -32,7 +32,7 @@
   } 
 </script>
 
-<button {onclick} 
+<button {onclick} {style} 
   class={[
     'text-xs whitespace-nowrap shrink-0 py-[2px] px-[4px] rounded-[6px]',
     'text-center flex items-center',
