@@ -3,7 +3,6 @@
   import ExportCalendar from './ExportCalendar.svelte'
   import MsSmartToyOutline from 'virtual:icons/material-symbols/smart-toy-outline'
   import McpConnectPopup from './McpConnectPopup.svelte'
-  import { mcpSetupPrompt } from '$lib/utils/mcpSetupPrompt.ts'
 
   let { onFinish } = $props()
 
@@ -28,12 +27,6 @@
     onFinish('Copied to clipboard')
   }
 
-  async function copySetupPrompt () {
-    await navigator.clipboard.writeText(mcpSetupPrompt())
-    onFinish('Copied setup prompt')
-    mcpPopupOpen = true
-  }
-
   function download (data) {
     const blob = new Blob([data], { type: 'text/markdown' })
     const url = URL.createObjectURL(blob)
@@ -56,12 +49,9 @@
 
     <ExportCalendar {onExport} />
 
-    <button class="mcpButton" onclick={copySetupPrompt}>
+    <button class="mcpButton font-semibold" onclick={() => mcpPopupOpen = true}>
       <MsSmartToyOutline style="font-size: 1.375rem" />
-      <span class="flex flex-col items-start leading-tight">
-        <span class="font-semibold">Connect AI via MCP</span>
-        <span class="text-xs font-normal text-[var(--task-name-color)]">Copy setup prompt</span>
-      </span>
+      <span>Connect MCP server</span>
     </button>
   </div>
 
