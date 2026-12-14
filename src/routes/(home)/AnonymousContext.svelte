@@ -1,7 +1,7 @@
 <script>
   import User from '$lib/db/models/User.js'
   import { breakpoints, calendarDensity } from '$lib/utils/constants.js'
-  import { firebaseAuth, user } from '$lib/store'
+  import { firebaseAuth } from '$lib/store'
   import { 
     signInAnonymously,
     getAdditionalUserInfo,
@@ -18,12 +18,11 @@
     const result = await signInAnonymously($firebaseAuth)
 
     if (getAdditionalUserInfo(result).isNewUser) {
-      const mirrorDoc = await User.create({
+      initializeSeedData(User.schema.parse({
         ...$firebaseAuth.currentUser,
+        email: '',
         ...defaultFontAndDensity(window.innerWidth)
-      })
-      user.set(mirrorDoc) // needed to read $user.maxOrderValue for seed data
-      await initializeSeedData()
+      }))
       await linkDemoGoogleCalendarAccount(result.user.uid)
     }
     uid = result.user.uid
