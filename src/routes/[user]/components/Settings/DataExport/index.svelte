@@ -1,12 +1,8 @@
 <script>
   import ExportLists from './ExportLists.svelte'
   import ExportCalendar from './ExportCalendar.svelte'
-  import MsSmartToyOutline from 'virtual:icons/material-symbols/smart-toy-outline'
-  import McpConnectPopup from './McpConnectPopup.svelte'
 
   let { onFinish } = $props()
-
-  let mcpPopupOpen = $state(false)
 
   let previewMD = $state('')
   let tokenEstimate = $state(0)
@@ -39,20 +35,11 @@
   }
 </script>
 
-{#if mcpPopupOpen}
-  <McpConnectPopup onClose={() => mcpPopupOpen = false} />
-{/if}
-
 <div style="display: flex; flex-direction: column; gap: 16px;">
   <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
     <ExportLists {onExport} />
 
     <ExportCalendar {onExport} />
-
-    <button class="mcpButton font-semibold" onclick={() => mcpPopupOpen = true}>
-      <MsSmartToyOutline style="font-size: 1.375rem" />
-      <span>Connect MCP server</span>
-    </button>
   </div>
 
   {#if previewMD}
@@ -76,15 +63,4 @@
     white-space: pre-wrap;
     word-break: break-word;
   }
-
-  .mcpButton {
-    gap: 10px;
-    padding: 7px 14px 7px 11px;
-    color: var(--logo-twig-color);
-    background: linear-gradient(135deg, #fff7f0, #f8e7d8);
-    border: 1px solid rgb(179, 79, 27, 0.3);
-    border-radius: 10px;
-    font-size: 0.875rem;
-  }
-
 </style>

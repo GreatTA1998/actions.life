@@ -14,8 +14,7 @@
 
 <NewBasePopup onExit={onClose}>
   <div class="flex w-screen max-w-[26rem] flex-col gap-4 p-5 text-sm">
-    <h2 class="text-lg font-semibold">Connect your AI</h2>
-    <p>Copy &amp; paste this to your AI agent</p>
+    <h2 class="text-lg font-semibold">Copy &amp; paste this to your AI agent</h2>
     <pre class="whitespace-pre-wrap rounded-md bg-black/5 p-3 text-xs">{setupPrompt}</pre>
     <div class="flex justify-end gap-2">
       <button class="rounded-md px-4 py-2 font-medium text-white bg-[var(--logo-twig-color)]" onclick={copySetupPrompt}>
