@@ -7,6 +7,7 @@
   import IconBrowser from '../Templates/components/IconsDisplay/IconBrowser.svelte'
   import GridlineSettings from './GridlineSettings.svelte'
   import DataExport from './DataExport/index.svelte'
+  import ConnectMcpButton from './ConnectMcpButton.svelte'
   import AddAccount from '$lib/features/google-calendar/AddAccount.svelte'
   import GCalDashboard from '$lib/features/google-calendar/GCalDashboard.svelte'
   import GithubButton from '$lib/components/GithubButton.svelte'
@@ -28,14 +29,6 @@
   }
 
   let statusMessage = $state('')
-  let mcpCopied = $state(false)
-
-  async function copyMcpUrl () {
-    await navigator.clipboard.writeText(`${window.location.origin}/mcp`)
-    mcpCopied = true
-    setTimeout(() => mcpCopied = false, 2000)
-  }
-
   const settingsGroup = 'shrink-0 flex flex-col gap-y-4 p-[16px] bg-[var(--navbar-bg-color)]'
 </script>
 
@@ -53,6 +46,7 @@
       </div>
       <ModeSettings />
       <FontScaleSettings />
+      <ConnectMcpButton />
     </div>
 
     <div class={settingsGroup}>
@@ -93,16 +87,6 @@
         <span class="text-sm text-[var(--success-color)]">{statusMessage}</span>
       </div>
       <DataExport onFinish={message => statusMessage = message}/>
-    </div>
-
-    <div class={settingsGroup}>
-      <div class="flex items-center gap-x-3">
-        <h2>MCP</h2>
-        {#if mcpCopied}
-          <span class="text-sm text-[var(--success-color)]">Copied</span>
-        {/if}
-      </div>
-      <button class={exportBtn + ' self-start'} onclick={copyMcpUrl}>Copy MCP URL</button>
     </div>
 
     <div class="flex shrink-0 items-center gap-3 p-[16px] pb-24">
