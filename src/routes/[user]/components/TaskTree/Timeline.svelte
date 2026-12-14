@@ -2,6 +2,8 @@
   import RecursiveTask from './RecursiveTask.svelte'
   import Dropzone from './Dropzone.svelte'
   import DateBadge from './DateBadge.svelte'
+  import PopoverMenu from '$lib/components/PopoverMenu.svelte'
+  import DatePicker from '$lib/components/DatePicker.svelte'
   import { getRandomColor } from '$lib/utils/core.js'
   import { DateTime } from 'luxon'
   import { getContext } from 'svelte'
@@ -13,7 +15,6 @@
   } = $props()
 
   const { Task } = getContext('app')
-  const { openTaskPopup } = getContext('task-popup')
   const { computeOrderValue } = getContext('drag-drop')
   const { indent } = getContext('list-config')
 
@@ -118,11 +119,25 @@
   <div style:margin-bottom="{marginBelow(i)}px">
     <RecursiveTask {...renderTask(child, depth + 1) }>
       {#snippet infoBadge ()}
-        {#if child.startDateISO}
-          <DateBadge iso={child.startDateISO} onclick={() => {
-            openTaskPopup(child)
-          }}/>
-        {/if}
+        <PopoverMenu>
+          {#snippet activator ({ anchorName, open })}
+            {#if child.startDateISO}
+              <DateBadge iso={child.startDateISO} onclick={open} style="anchor-name: {anchorName}"/>
+            {:else}
+              <button onclick={open} style:anchor-name={anchorName}
+                class="shrink-0 w-[28px] h-[20px] rounded-[6px] border border-dashed border-[rgb(190,190,190)]"
+              ></button>
+            {/if}
+          {/snippet}
+
+          {#snippet content ({ close })}
+            <DatePicker
+              valueDT={child.startDateISO ? DateTime.fromISO(child.startDateISO) : null}
+              onChange={startDateISO => Task.update({ id: child.id, kvChanges: { startDateISO } })}
+              onclose={close}
+            />
+          {/snippet}
+        </PopoverMenu>
       {/snippet}
 
       {#snippet verticalTimeline ()}
