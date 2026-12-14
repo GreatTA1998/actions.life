@@ -7,7 +7,7 @@
   import IconBrowser from '../Templates/components/IconsDisplay/IconBrowser.svelte'
   import GridlineSettings from './GridlineSettings.svelte'
   import DataExport from './DataExport/index.svelte'
-  import ConnectMcpButton from './ConnectMcpButton.svelte'
+  import ConnectMcpButton from '$lib/components/ConnectMcpButton.svelte'
   import AddAccount from '$lib/features/google-calendar/AddAccount.svelte'
   import GCalDashboard from '$lib/features/google-calendar/GCalDashboard.svelte'
   import GithubButton from '$lib/components/GithubButton.svelte'

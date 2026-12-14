@@ -3,7 +3,7 @@
   import Slider from '$lib/components/Slider.svelte'
   import { themes } from '$lib/store/themes'
   import DemoCard from './DemoCard.svelte'
-  import ConnectMcpButton from '../../[user]/components/Settings/ConnectMcpButton.svelte'
+  import ConnectMcpButton from '$lib/components/ConnectMcpButton.svelte'
 
   let { title = '' } = $props()
 </script>
