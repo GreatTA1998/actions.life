@@ -1,10 +1,8 @@
 import { DateTime } from 'luxon'
-import { get } from 'svelte/store'
 import { writeBatch, doc } from 'firebase/firestore'
 import { db } from '$lib/db/init.js'
 import Task from '$lib/db/models/Task.js'
 import Template from '$lib/db/models/Template.js'
-import { user } from '$lib/store'
 import { getPreviewSpan } from '$lib/utils/rrule.js'
 
 // A lived-in demo, not a tutorial. Lists, a move-out timeline, and a week
@@ -16,9 +14,10 @@ import { getPreviewSpan } from '$lib/utils/rrule.js'
 //   created, so the open calendar is full at whatever hour someone arrives
 // fixedTime — keep an exact clock time (used for habit history)
 
-export async function initializeSeedData () {
+// Not awaited: listeners show pending writes at once, the server ack takes ~3s.
+export function initializeSeedData (newUser) {
   const prevEndISO = DateTime.utc().minus({ days: 1 }).toFormat('yyyy-MM-dd')
-  const uid = get(user).uid
+  const { uid } = newUser
   const batch = writeBatch(db)
 
   const tasks = buildNodes(resolveRelativeDates([
@@ -26,7 +25,7 @@ export async function initializeSeedData () {
     ...pastHabitTasks(prevEndISO),
   ]))
 
-  let order = get(user).maxOrderValue
+  let order = newUser.maxOrderValue
   for (const node of tasks) {
     order += 1
     const { id, ...data } = node
@@ -46,13 +45,13 @@ export async function initializeSeedData () {
     }
   }
 
-  batch.update(doc(db, 'users', uid), {
+  batch.set(doc(db, 'users', uid), {
+    ...newUser,
     maxOrderValue: order,
     tags: TAGS,
   })
 
-  await batch.commit()
-  user.update(u => ({ ...u, maxOrderValue: order, tags: TAGS }))
+  batch.commit()
 }
 
 function resolveRelativeDates (tasks) {
