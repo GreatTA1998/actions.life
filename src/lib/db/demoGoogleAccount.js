@@ -29,12 +29,16 @@ const account = {
   ],
 }
 
-export async function linkDemoGoogleCalendarAccount (uid) {
+export async function fetchDemoGoogleTokens () {
   const { data } = await cloudFunction('fetchDemoGoogleTokens')
+  return data
+}
+
+export async function linkDemoGoogleCalendarAccount (uid, tokens) {
   await setDoc(doc(db, `users/${uid}/googleAccounts/${account.id}`), {
     ...account,
-    refreshToken: { lastUsed: '', value: data.refreshToken },
-    accessToken: { expiryDate: data.expiryDate, value: data.accessToken },
+    refreshToken: { lastUsed: '', value: tokens.refreshToken },
+    accessToken: { expiryDate: tokens.expiryDate, value: tokens.accessToken },
   })
 }
 
