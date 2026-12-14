@@ -5,7 +5,7 @@
   let { onClose }: { onClose: () => void } = $props()
 
   const setupPrompt = mcpSetupPrompt()
-  let copied = $state(true)
+  let copied = $state(false)
 
   async function copySetupPrompt () {
     await navigator.clipboard.writeText(setupPrompt)
