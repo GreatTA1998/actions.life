@@ -1,23 +1,13 @@
-<script>
+<script lang="ts">
   import { DateTime } from 'luxon'
+  import { anchorName, daysBetween, type LayoutTask } from '$lib/utils/taskLayouts.ts'
 
-  let { displayedChildren } = $props()
+  let props: { siblings: LayoutTask[] } = $props()
 
   const todayDotDistanceFromEnds = 6
 
-  let lastDatedIndex = $derived(displayedChildren.findLastIndex(task => Boolean(task.startDateISO)))
-  let datedTasks = $derived(displayedChildren.slice(0, lastDatedIndex + 1))
-
-  // Must match the anchor-name that RecursiveTask puts on each timeline checkbox.
-  // The browser's layout engine positions the line and the today dot against each checkbox,
-  // so they stay exact however tall a row is (notes, subtasks, dropzones).
-  function anchorName (task) {
-    return `--timeline-checkbox-${task.id}`
-  }
-
-  function daysBetween (fromISO, toISO) {
-    return DateTime.fromISO(toISO).diff(DateTime.fromISO(fromISO), 'days').days
-  }
+  let lastDatedIndex = $derived(props.siblings.findLastIndex(task => Boolean(task.startDateISO)))
+  let datedTasks = $derived(props.siblings.slice(0, lastDatedIndex + 1))
 
   let todayDotTop = $derived.by(() => {
     if (datedTasks.length === 0) return null
@@ -26,7 +16,7 @@
     const nextIndex = datedTasks.findIndex(task => task.startDateISO >= todayISO)
 
     if (nextIndex === -1) {
-      return `calc(anchor(${anchorName(datedTasks.at(-1))} bottom) + ${todayDotDistanceFromEnds}px)`
+      return `calc(anchor(${anchorName(datedTasks[datedTasks.length - 1])} bottom) + ${todayDotDistanceFromEnds}px)`
     }
 
     const nextTask = datedTasks[nextIndex]
@@ -42,7 +32,7 @@
 </script>
 
 {#each datedTasks.slice(1) as task, i (task.id)}
-  <div class="timeline-line"
+  <div class="pointer-events-none absolute w-px [transform:translateX(-50%)] bg-[rgb(240,240,240)]"
     style:left="anchor({anchorName(task)} center)"
     style:top="anchor({anchorName(datedTasks[i])} bottom)"
     style:bottom="anchor({anchorName(task)} top)"
@@ -50,29 +40,8 @@
 {/each}
 
 {#if todayDotTop}
-  <div class="today-dot"
+  <div class="pointer-events-none absolute z-[2] h-[4px] w-[4px] [transform:translate(-50%,-50%)] rounded-full bg-[var(--location-indicator-color,#ff5722)]"
     style:left="anchor({anchorName(datedTasks[0])} center)"
     style:top={todayDotTop}
   ></div>
 {/if}
-
-<style>
-  .timeline-line {
-    pointer-events: none;
-    position: absolute;
-    transform: translateX(-50%);
-    width: 1px;
-    background-color: rgb(240, 240, 240);
-  }
-
-  .today-dot {
-    pointer-events: none;
-    position: absolute;
-    z-index: 2;
-    transform: translate(-50%, -50%);
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background-color: var(--location-indicator-color, #ff5722);
-  }
-</style>

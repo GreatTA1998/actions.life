@@ -276,16 +276,6 @@ src/routes/[user]/components/Settings/DataExport/index.svelte | pre | overflow: 
 src/routes/[user]/components/Settings/DataExport/index.svelte | pre | white-space: pre-wrap
 src/routes/[user]/components/Settings/index.svelte | h2 | font-size: 1rem
 src/routes/[user]/components/Settings/index.svelte | h2 | font-weight: 600
-src/routes/[user]/components/TaskTree/Timeline.svelte | .timeline-line | pointer-events: none
-src/routes/[user]/components/TaskTree/Timeline.svelte | .timeline-line | position: absolute
-src/routes/[user]/components/TaskTree/Timeline.svelte | .timeline-line | width: 1px
-src/routes/[user]/components/TaskTree/Timeline.svelte | .timeline-line | background-color: rgb(240, 240, 240)
-src/routes/[user]/components/TaskTree/Timeline.svelte | .today-dot | pointer-events: none
-src/routes/[user]/components/TaskTree/Timeline.svelte | .today-dot | position: absolute
-src/routes/[user]/components/TaskTree/Timeline.svelte | .today-dot | z-index: 2
-src/routes/[user]/components/TaskTree/Timeline.svelte | .today-dot | width: 4px
-src/routes/[user]/components/TaskTree/Timeline.svelte | .today-dot | height: 4px
-src/routes/[user]/components/TaskTree/Timeline.svelte | .today-dot | border-radius: 50%
 src/routes/[user]/components/Templates/YearRhythm.svelte | .rhythm-container | width: 160px
 src/routes/[user]/components/Templates/YearRhythm.svelte | .rhythm-container | display: flex
 src/routes/[user]/components/Templates/YearRhythm.svelte | .rhythm-container | flex-direction: column

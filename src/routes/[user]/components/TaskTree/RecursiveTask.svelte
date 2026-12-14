@@ -4,14 +4,13 @@
   import SubtaskCollapseIndicator from '$lib/components/SubtaskCollapseIndicator.svelte'
   import Checkbox from '$lib/components/Checkbox.svelte'
   import DoodleIcon from '$lib/components/DoodleIcon.svelte'
-  import Timeline from './Timeline.svelte'
-  import DateBadge from './DateBadge.svelte'
+  import TimelineDecoration from './TimelineDecoration.svelte'
+  import TimelineDateBadge from './TimelineDateBadge.svelte'
   import TaskMenu from './TaskMenu.svelte'
-  import PopoverMenu from '$lib/components/PopoverMenu.svelte'
-  import DatePicker from '$lib/components/DatePicker.svelte'
   import MslCalendarTodayOutline from 'virtual:icons/material-symbols-light/calendar-today-outline'
   import { user } from '$lib/store'
   import { getRandomColor, randomID } from '$lib/utils/core.js'
+  import { listLayout, timelineLayout, anchorName } from '$lib/utils/taskLayouts.ts'
   import { DateTime } from 'luxon'
   import { getContext } from 'svelte'
 
@@ -32,47 +31,19 @@
 
   const id = randomID()
 
-  const pxPerDay = 0.4
-
   let n = $derived(task.children.length)
-  let isTimeline = $derived(task.childrenLayout === 'timeline')
-  let displayedChildren = $derived(isTimeline ? [...task.children].sort(chronologically) : task.children)
+  let layout = $derived(task.childrenLayout === 'timeline' ? timelineLayout : listLayout)
+  let siblings = $derived(layout.sortChildren(task.children))
   let fontSize = $derived(depth === 1 ? rootFontSize() : subFontSize())
   let overdue = $derived(!task.isDone && task.startDateISO < DateTime.now().toFormat('yyyy-MM-dd'))
   const debugColor = getRandomColor()
 
-  function chronologically (a, b) {
-    if (a.startDateISO && b.startDateISO) return a.startDateISO.localeCompare(b.startDateISO) || (a.orderValue - b.orderValue)
-    else if (a.startDateISO) return -1
-    else if (b.startDateISO) return 1
-    else return a.orderValue - b.orderValue
-  }
-
-  function startDateISOForDrop (i) {
-    if (!isTimeline) return
-    const next = displayedChildren[i]
-    if (next) {
-      if (next.startDateISO) return DateTime.fromISO(next.startDateISO).minus({ days: 1 }).toISODate()
-      return ''
-    }
-    const last = displayedChildren.at(-1)
-    if (last?.startDateISO) return DateTime.fromISO(last.startDateISO).plus({ days: 1 }).toISODate()
-    return ''
-  }
-
-  function marginBelow (i) {
-    const next = displayedChildren[i + 1]
-    if (!isTimeline || !next?.startDateISO) return 0
-    const days = DateTime.fromISO(next.startDateISO).diff(DateTime.fromISO(displayedChildren[i].startDateISO), 'days').days
-    return Math.max(0, days) * pxPerDay
-  }
-
   function dzProps (i) {
     return {
-      roomsInThisLevel: displayedChildren,
+      roomsInThisLevel: siblings,
       idxInThisLevel: i,
       parentID: task.id,
-      startDateISO: startDateISOForDrop(i),
+      startDateISO: layout.startDateISOForDrop(siblings, i),
       debugColor
     }
   }
@@ -83,7 +54,7 @@
     {@attach registerDropzone({ 
       id, 
       clipRectFunction: clipRectFunction(),
-      onDrop: () => placeOnList({ parentID: task.id, rooms: displayedChildren, index: 0, startDateISO: startDateISOForDrop(0) })
+      onDrop: () => placeOnList({ parentID: task.id, rooms: siblings, index: 0, startDateISO: layout.startDateISOForDrop(siblings, 0) })
     })}
     onmousedown={e => startMouseDrag({ e, id: task.id })}
     ontouchstart={e => startTouchDrag({ e, id: task.id })}
@@ -96,7 +67,7 @@
     <div class="flex items-center gap-x-1">
       <div class="shrink-0 relative">
         {#if inTimeline}
-          <div class="absolute inset-0 pointer-events-none" style:anchor-name="--timeline-checkbox-{task.id}"></div>
+          <div class="absolute inset-0 pointer-events-none" style:anchor-name={anchorName(task)}></div>
         {/if}
         
         {#if task.iconURL}
@@ -134,25 +105,7 @@
       {/if}
         
       {#if inTimeline}
-        <PopoverMenu>
-          {#snippet activator ({ anchorName, open })}
-            {#if task.startDateISO}
-              <DateBadge iso={task.startDateISO} onclick={open} style="anchor-name: {anchorName}"/>
-            {:else}
-              <button onclick={open} style:anchor-name={anchorName}
-                class="shrink-0 w-[28px] h-[20px] rounded-[6px] border border-dashed border-[rgb(190,190,190)]"
-              ></button>
-            {/if}
-          {/snippet}
-
-          {#snippet content ({ close })}
-            <DatePicker
-              valueDT={task.startDateISO ? DateTime.fromISO(task.startDateISO) : null}
-              onChange={startDateISO => Task.update({ id: task.id, kvChanges: { startDateISO } })}
-              onclose={close}
-            />
-          {/snippet}
-        </PopoverMenu>
+        <TimelineDateBadge {task} />
       {:else if task.startDateISO}
         <div onclick={() => openTaskPopup(task)} class="flex items-center shrink-0" style:color={overdue ? 'red' : 'var(--fine-control-color)'}>
           <MslCalendarTodayOutline class="shrink-0" style="width: 0.75rem; height: 0.75rem"/>
@@ -193,11 +146,11 @@
 
   <div style:margin-left={indent()}>
     {#if !task.isCollapsed}
-      {#each displayedChildren as subtask, i (subtask.id)}
+      {#each siblings as subtask, i (subtask.id)}
         <Dropzone {...dzProps(i)} /> 
 
-        <div style:margin-bottom="{marginBelow(i)}px">
-          <RecursiveTask task={subtask} depth={depth+1} inTimeline={isTimeline} />
+        <div style:margin-bottom="{layout.marginBelow(siblings, i)}px">
+          <RecursiveTask task={subtask} depth={depth+1} inTimeline={layout === timelineLayout} />
         </div>
       {/each}
 
@@ -206,8 +159,8 @@
         extraStyle="left: {indent()}; right: 0; z-index: {depth}" 
       />
 
-      {#if isTimeline}
-        <Timeline {displayedChildren} />
+      {#if layout === timelineLayout}
+        <TimelineDecoration {siblings} />
       {/if}
     {/if}
   </div>
