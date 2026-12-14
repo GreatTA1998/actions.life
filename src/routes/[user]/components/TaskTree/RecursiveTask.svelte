@@ -47,11 +47,6 @@
       debugColor
     }
   }
-
-  function dropIntoChildren (i) {
-    const { parentID, roomsInThisLevel, idxInThisLevel, dropChanges } = dzProps(i)
-    return placeOnList({ parentID, rooms: roomsInThisLevel, index: idxInThisLevel, dropChanges })
-  }
 </script>
 
 <div class="relative" data-task-id={task.id} style:border="{debug() ? 1 : 0}px solid {debugColor}">
@@ -59,7 +54,7 @@
     {@attach registerDropzone({ 
       id, 
       clipRectFunction: clipRectFunction(),
-      onDrop: () => dropIntoChildren(0)
+      onDrop: () => placeOnList({ parentID: task.id, rooms: siblings, index: 0, dropChanges: layout.dropChanges(siblings, 0) })
     })}
     onmousedown={e => startMouseDrag({ e, id: task.id })}
     ontouchstart={e => startTouchDrag({ e, id: task.id })}
