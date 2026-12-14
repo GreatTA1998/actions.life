@@ -28,14 +28,6 @@
   }
 
   let statusMessage = $state('')
-  let mcpCopied = $state(false)
-
-  async function copyMcpUrl () {
-    await navigator.clipboard.writeText(`${window.location.origin}/mcp`)
-    mcpCopied = true
-    setTimeout(() => mcpCopied = false, 2000)
-  }
-
   const settingsGroup = 'shrink-0 flex flex-col gap-y-4 p-[16px] bg-[var(--navbar-bg-color)]'
 </script>
 
@@ -93,16 +85,6 @@
         <span class="text-sm text-[var(--success-color)]">{statusMessage}</span>
       </div>
       <DataExport onFinish={message => statusMessage = message}/>
-    </div>
-
-    <div class={settingsGroup}>
-      <div class="flex items-center gap-x-3">
-        <h2>MCP</h2>
-        {#if mcpCopied}
-          <span class="text-sm text-[var(--success-color)]">Copied</span>
-        {/if}
-      </div>
-      <button class={exportBtn + ' self-start'} onclick={copyMcpUrl}>Copy MCP URL</button>
     </div>
 
     <div class="flex shrink-0 items-center gap-3 p-[16px] pb-24">
