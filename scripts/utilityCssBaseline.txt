@@ -1,0 +1,336 @@
+src/lib/components/Checkbox.svelte | .container | display: block
+src/lib/components/Checkbox.svelte | .container | position: relative
+src/lib/components/Checkbox.svelte | .container | cursor: pointer
+src/lib/components/Checkbox.svelte | .container | user-select: none
+src/lib/components/Checkbox.svelte | .container | height: 1em
+src/lib/components/Checkbox.svelte | .container | width: 1em
+src/lib/components/Checkbox.svelte | .checkmark | position: absolute
+src/lib/components/Checkbox.svelte | .checkmark | top: 0
+src/lib/components/Checkbox.svelte | .checkmark | left: 0
+src/lib/components/Checkbox.svelte | .checkmark | height: 1em
+src/lib/components/Checkbox.svelte | .checkmark | width: 1em
+src/lib/components/Checkbox.svelte | .checkmark | background-color: transparent
+src/lib/components/Checkbox.svelte | .checkmark | border-radius: 0.6em
+src/lib/components/DragDropContext.svelte | .my-drag-image | pointer-events: none
+src/lib/components/DragDropContext.svelte | .my-drag-image | overflow: hidden
+src/lib/components/DragDropContext.svelte | .my-drag-image | background: transparent
+src/lib/components/FloatingNavbar.svelte | .floating-navbar | position: absolute
+src/lib/components/FloatingNavbar.svelte | .floating-navbar | z-index: 2
+src/lib/components/FloatingNavbar.svelte | .floating-navbar | display: flex
+src/lib/components/FloatingNavbar.svelte | .floating-navbar | background: rgba(255, 255, 255, 0.15)
+src/lib/components/FloatingNavbar.svelte | .floating-navbar | border: 1px solid rgba(255, 255, 255, 0.4)
+src/lib/components/FloatingNavbar.svelte | .bottom | bottom: 16px
+src/lib/components/FloatingNavbar.svelte | .bottom | left: 50%
+src/lib/components/FloatingNavbar.svelte | .bottom | flex-direction: row
+src/lib/components/FloatingNavbar.svelte | .bottom | gap: 4px
+src/lib/components/FloatingNavbar.svelte | .right | top: 50%
+src/lib/components/FloatingNavbar.svelte | .right | right: 8px
+src/lib/components/FloatingNavbar.svelte | .right | flex-direction: column
+src/lib/components/FloatingNavbar.svelte | .right | gap: 4px
+src/lib/components/FloatingNavbar.svelte | .logo-img | width: 24px
+src/lib/components/FloatingNavbar.svelte | .logo-img | height: 24px
+src/lib/components/FloatingNavbar.svelte | .logo-img | object-fit: contain
+src/lib/components/FloatingNavbar.svelte | .active | font-weight: 600
+src/lib/components/FloatingNavbar.svelte | .active | background: rgba(180 180 180 / 0.2)
+src/lib/components/GithubButton.svelte | svg | opacity: 1
+src/lib/components/GoogleIdentityButton.svelte | .gsi-material-button | background-color: #f2f2f2
+src/lib/components/GoogleIdentityButton.svelte | .gsi-material-button | border: none
+src/lib/components/GoogleIdentityButton.svelte | .gsi-material-button | border-radius: 20px
+src/lib/components/GoogleIdentityButton.svelte | .gsi-material-button | box-sizing: border-box
+src/lib/components/GoogleIdentityButton.svelte | .gsi-material-button | color: #1f1f1f
+src/lib/components/GoogleIdentityButton.svelte | .gsi-material-button | cursor: pointer
+src/lib/components/GoogleIdentityButton.svelte | .gsi-material-button | font-size: 14px
+src/lib/components/GoogleIdentityButton.svelte | .gsi-material-button | height: 40px
+src/lib/components/GoogleIdentityButton.svelte | .gsi-material-button | letter-spacing: 0.25px
+src/lib/components/GoogleIdentityButton.svelte | .gsi-material-button | overflow: hidden
+src/lib/components/GoogleIdentityButton.svelte | .gsi-material-button | padding: 0 12px
+src/lib/components/GoogleIdentityButton.svelte | .gsi-material-button | position: relative
+src/lib/components/GoogleIdentityButton.svelte | .gsi-material-button | text-align: center
+src/lib/components/GoogleIdentityButton.svelte | .gsi-material-button | white-space: nowrap
+src/lib/components/GoogleIdentityButton.svelte | .gsi-material-button | width: auto
+src/lib/components/GoogleIdentityButton.svelte | .gsi-material-button | max-width: 400px
+src/lib/components/GoogleIdentityButton.svelte | .gsi-material-button | min-width: min-content
+src/lib/components/MonthYearMenus.svelte | .month-label | font-weight: 700
+src/lib/components/MonthYearMenus.svelte | .month-label | line-height: 1.2
+src/lib/components/MonthYearMenus.svelte | .year-input | padding-bottom: 2px
+src/lib/components/MonthYearMenus.svelte | .year-input | line-height: 1.2
+src/lib/components/MonthYearMenus.svelte | .year-input | width: 5ch
+src/lib/components/MonthYearMenus.svelte | .year-input | color: #666
+src/lib/components/MonthYearMenus.svelte | .year-input | border-bottom: 1px dashed #999
+src/lib/components/NewBasePopup.svelte | .base-popup | width: fit-content
+src/lib/components/NewBasePopup.svelte | .base-popup | height: fit-content
+src/lib/components/NewBasePopup.svelte | .base-popup | max-height: 100dvh
+src/lib/components/NewBasePopup.svelte | .base-popup | overflow-y: auto
+src/lib/components/NewBasePopup.svelte | .base-popup | position: fixed
+src/lib/components/NewBasePopup.svelte | .base-popup | margin: auto
+src/lib/components/NewBasePopup.svelte | .base-popup | inset: 0
+src/lib/components/NewBasePopup.svelte | .base-popup | border-radius: 24px
+src/lib/components/PopoverSnackbar.svelte | .snackbar-stylistic | background: rgba(0, 0, 0, 0.85)
+src/lib/components/PopoverSnackbar.svelte | .snackbar-stylistic | padding: 14px 20px
+src/lib/components/PopoverSnackbar.svelte | .snackbar-stylistic | border-radius: 8px
+src/lib/components/PopoverSnackbar.svelte | .snackbar-stylistic | min-width: 280px
+src/lib/components/PopoverSnackbar.svelte | .snackbar-stylistic | border: 1px solid transparent
+src/lib/components/Tabs.svelte | .tabs-container | margin-bottom: 16px
+src/lib/components/Tabs.svelte | .tabs-container | width: fit-content
+src/lib/components/Tabs.svelte | .tabs | display: flex
+src/lib/components/Tabs.svelte | .tabs | border-bottom: 1px solid #e0e0e0
+src/lib/components/Tabs.svelte | .tab-button | padding: 8px 16px
+src/lib/components/Tabs.svelte | .tab-button | background-color: transparent
+src/lib/components/Tabs.svelte | .tab-button | font-size: 0.875rem
+src/lib/components/Tabs.svelte | .tab-button | position: relative
+src/lib/components/Tabs.svelte | .tab-button | color: #666
+src/lib/components/Tabs.svelte | .tab-button | font-weight: 500
+src/lib/components/Tabs.svelte | .tab-button.active | font-weight: 600
+src/routes/(home)/components/ConnectDemo.svelte | .label | margin: 0 0 0.35rem
+src/routes/(home)/components/ConnectDemo.svelte | .label | font-size: 0.75rem
+src/routes/(home)/components/ConnectDemo.svelte | .label | font-weight: 500
+src/routes/(home)/components/ConnectDemo.svelte | .label | line-height: 1.2
+src/routes/(home)/components/ConnectDemo.svelte | .label | color: #404040
+src/routes/(home)/components/ConnectDemo.svelte | .hint | margin: 0.4rem 0 0
+src/routes/(home)/components/ConnectDemo.svelte | .hint | font-size: 0.7rem
+src/routes/(home)/components/ConnectDemo.svelte | .hint | line-height: 1.3
+src/routes/(home)/components/ConnectDemo.svelte | .hint | color: #737373
+src/routes/(home)/components/ConnectDemo.svelte | .swatch | width: 1.35rem
+src/routes/(home)/components/ConnectDemo.svelte | .swatch | height: 1.35rem
+src/routes/(home)/components/ConnectDemo.svelte | .swatch | border: 1px solid rgba(0, 0, 0, 0.1)
+src/routes/(home)/components/ConnectDemo.svelte | .swatch | border-radius: 0.4rem
+src/routes/(home)/components/ConnectDemo.svelte | .swatch.art | border-style: dashed
+src/routes/(home)/components/ConnectDemo.svelte | .export | display: inline-flex
+src/routes/(home)/components/ConnectDemo.svelte | .export | align-items: center
+src/routes/(home)/components/ConnectDemo.svelte | .export | height: 26px
+src/routes/(home)/components/ConnectDemo.svelte | .export | padding: 0 10px
+src/routes/(home)/components/ConnectDemo.svelte | .export | border: 1px solid #dadce0
+src/routes/(home)/components/ConnectDemo.svelte | .export | border-radius: 4px
+src/routes/(home)/components/ConnectDemo.svelte | .export | background: #fff
+src/routes/(home)/components/ConnectDemo.svelte | .export | color: #3c4043
+src/routes/(home)/components/ConnectDemo.svelte | .export | font-size: 0.75rem
+src/routes/(home)/components/ConnectDemo.svelte | .export | font-weight: 500
+src/routes/(home)/components/ConnectDemo.svelte | .connect | display: inline-flex
+src/routes/(home)/components/ConnectDemo.svelte | .connect | align-items: center
+src/routes/(home)/components/ConnectDemo.svelte | .connect | height: 28px
+src/routes/(home)/components/ConnectDemo.svelte | .connect | padding: 0 12px 0 10px
+src/routes/(home)/components/ConnectDemo.svelte | .connect | border: 1px solid #dadce0
+src/routes/(home)/components/ConnectDemo.svelte | .connect | border-radius: 4px
+src/routes/(home)/components/ConnectDemo.svelte | .connect | background: #fff
+src/routes/(home)/components/ConnectDemo.svelte | .connect | color: #3c4043
+src/routes/(home)/components/ConnectDemo.svelte | .connect | font-size: 0.8125rem
+src/routes/(home)/components/ConnectDemo.svelte | .connect | font-weight: 500
+src/routes/(home)/components/ConnectDemo.svelte | .logo | width: 16px
+src/routes/(home)/components/ConnectDemo.svelte | .logo | height: 16px
+src/routes/(home)/components/ConnectDemo.svelte | .logo | margin-right: 8px
+src/routes/(home)/components/CreateClickDemo.svelte | .cal-hour | position: relative
+src/routes/(home)/components/CreateClickDemo.svelte | .child, .sibling | overflow: hidden
+src/routes/(home)/components/CreateClickDemo.svelte | .child, .sibling | max-height: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .child, .sibling | opacity: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .child | padding-left: 2rem
+src/routes/(home)/components/CreateClickDemo.svelte | .child.shown, .sibling.shown | opacity: 1
+src/routes/(home)/components/CreateClickDemo.svelte | .child.shown | max-height: 4rem
+src/routes/(home)/components/CreateClickDemo.svelte | .sibling.shown | max-height: 2.5rem
+src/routes/(home)/components/CreateClickDemo.svelte | .subdz | position: relative
+src/routes/(home)/components/CreateClickDemo.svelte | .subdz | flex-shrink: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .dz | position: relative
+src/routes/(home)/components/CreateClickDemo.svelte | .dz | flex-shrink: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .dz.tail | height: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .dz.tail | min-height: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .dz.tail | margin-bottom: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .dz.tail | overflow: hidden
+src/routes/(home)/components/CreateClickDemo.svelte | .zone, .ghost | opacity: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .ghost | position: absolute
+src/routes/(home)/components/CreateClickDemo.svelte | .ghost | z-index: 1
+src/routes/(home)/components/CreateClickDemo.svelte | .ghost | top: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .ghost | right: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .ghost | left: 2rem
+src/routes/(home)/components/CreateClickDemo.svelte | .ghost | border: 1px dashed rgba(0, 0, 0, 0.2)
+src/routes/(home)/components/CreateClickDemo.svelte | .ghost | border-radius: 6px
+src/routes/(home)/components/CreateClickDemo.svelte | .ghost | background: rgba(255, 255, 255, 0.72)
+src/routes/(home)/components/CreateClickDemo.svelte | .zones | position: relative
+src/routes/(home)/components/CreateClickDemo.svelte | .zones | flex-shrink: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .zone | border: 1px dashed rgba(0, 0, 0, 0.2)
+src/routes/(home)/components/CreateClickDemo.svelte | .zone | background: rgba(255, 255, 255, 0.28)
+src/routes/(home)/components/CreateClickDemo.svelte | .zone.outer | position: absolute
+src/routes/(home)/components/CreateClickDemo.svelte | .zone.outer | inset: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .zone.outer | border-radius: 6px
+src/routes/(home)/components/CreateClickDemo.svelte | .zone.inner, .zone.deeper | position: absolute
+src/routes/(home)/components/CreateClickDemo.svelte | .zone.inner, .zone.deeper | z-index: 1
+src/routes/(home)/components/CreateClickDemo.svelte | .zone.inner, .zone.deeper | top: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .zone.inner, .zone.deeper | right: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .zone.inner, .zone.deeper | border-radius: 6px
+src/routes/(home)/components/CreateClickDemo.svelte | .zone.inner, .zone.deeper | background: rgba(255, 255, 255, 0.72)
+src/routes/(home)/components/CreateClickDemo.svelte | .zone.inner | left: 2rem
+src/routes/(home)/components/CreateClickDemo.svelte | .zone.deeper | z-index: 2
+src/routes/(home)/components/CreateClickDemo.svelte | .zone.deeper | left: 4rem
+src/routes/(home)/components/CreateClickDemo.svelte | .field | position: absolute
+src/routes/(home)/components/CreateClickDemo.svelte | .field | z-index: 2
+src/routes/(home)/components/CreateClickDemo.svelte | .field | display: flex
+src/routes/(home)/components/CreateClickDemo.svelte | .field | align-items: center
+src/routes/(home)/components/CreateClickDemo.svelte | .field | box-sizing: border-box
+src/routes/(home)/components/CreateClickDemo.svelte | .field | padding: 0 0.35rem
+src/routes/(home)/components/CreateClickDemo.svelte | .field | line-height: 1.35
+src/routes/(home)/components/CreateClickDemo.svelte | .field | border: 2px solid #2757cf
+src/routes/(home)/components/CreateClickDemo.svelte | .field | border-radius: 4px
+src/routes/(home)/components/CreateClickDemo.svelte | .field | background: #fff
+src/routes/(home)/components/CreateClickDemo.svelte | .field | color: #1a1a1a
+src/routes/(home)/components/CreateClickDemo.svelte | .field | opacity: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .field | pointer-events: none
+src/routes/(home)/components/CreateClickDemo.svelte | .field.outer | inset: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .field.outer | font-size: 0.8125rem
+src/routes/(home)/components/CreateClickDemo.svelte | .field.outer | line-height: 1.45
+src/routes/(home)/components/CreateClickDemo.svelte | .field.inner | z-index: 3
+src/routes/(home)/components/CreateClickDemo.svelte | .field.inner | top: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .field.inner | right: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .field.inner | left: 2rem
+src/routes/(home)/components/CreateClickDemo.svelte | .field.inner | font-size: 0.75rem
+src/routes/(home)/components/CreateClickDemo.svelte | .field.inner | line-height: 1.35
+src/routes/(home)/components/CreateClickDemo.svelte | .field.inner | border-width: 1px
+src/routes/(home)/components/CreateClickDemo.svelte | .field.shown | opacity: 1
+src/routes/(home)/components/CreateClickDemo.svelte | .name | overflow: hidden
+src/routes/(home)/components/CreateClickDemo.svelte | .name | line-height: 1.35
+src/routes/(home)/components/CreateClickDemo.svelte | .name | white-space: nowrap
+src/routes/(home)/components/CreateClickDemo.svelte | .caret | width: 1.5px
+src/routes/(home)/components/CreateClickDemo.svelte | .caret | height: 1.05em
+src/routes/(home)/components/CreateClickDemo.svelte | .caret | margin-left: 1px
+src/routes/(home)/components/CreateClickDemo.svelte | .caret | background: #1a1a1a
+src/routes/(home)/components/CreateClickDemo.svelte | .aim | position: absolute
+src/routes/(home)/components/CreateClickDemo.svelte | .aim | width: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .aim | height: 0
+src/routes/(home)/components/CreateClickDemo.svelte | .aim.rest | top: 1.7rem
+src/routes/(home)/components/CreateClickDemo.svelte | .aim.rest | left: 0.1rem
+src/routes/(home)/components/CreateClickDemo.svelte | .aim.sib | top: 0.15rem
+src/routes/(home)/components/CreateClickDemo.svelte | .aim.sib | left: 0.2rem
+src/routes/(home)/components/CreateClickDemo.svelte | .aim.sub | top: 0.05rem
+src/routes/(home)/components/CreateClickDemo.svelte | .aim.sub | left: 2.55rem
+src/routes/(home)/components/DemoCard.svelte | .demo-card | max-width: 100%
+src/routes/(home)/components/DemoCard.svelte | .demo-card | flex-shrink: 0
+src/routes/(home)/components/DemoCard.svelte | .stage | width: 100%
+src/routes/(home)/components/DemoCard.svelte | .demo-card | flex-shrink: 1
+src/routes/(home)/components/DemoPointer.svelte | .ring | position: absolute
+src/routes/(home)/components/DemoPointer.svelte | .ring | top: -7px
+src/routes/(home)/components/DemoPointer.svelte | .ring | left: -7px
+src/routes/(home)/components/DemoPointer.svelte | .ring | width: 16px
+src/routes/(home)/components/DemoPointer.svelte | .ring | height: 16px
+src/routes/(home)/components/DemoPointer.svelte | .ring | border-radius: 999px
+src/routes/(home)/components/DemoPointer.svelte | .ring | border: 2px solid #2757cf
+src/routes/(home)/components/DemoPointer.svelte | .finger | display: block
+src/routes/(home)/components/DemoPointer.svelte | .finger | width: 200px
+src/routes/(home)/components/DemoPointer.svelte | .finger | height: auto
+src/routes/(home)/components/DemoPointer.svelte | .finger | margin-top: -20px
+src/routes/(home)/components/DemoPointer.svelte | .finger | margin-left: -25px
+src/routes/(home)/components/DemoPointer.svelte | .tap | position: absolute
+src/routes/(home)/components/DemoPointer.svelte | .tap | z-index: 1
+src/routes/(home)/components/DemoPointer.svelte | .tap | width: 22px
+src/routes/(home)/components/DemoPointer.svelte | .tap | height: 22px
+src/routes/(home)/components/DemoPointer.svelte | .tap | margin-top: -11px
+src/routes/(home)/components/DemoPointer.svelte | .tap | margin-left: -11px
+src/routes/(home)/components/DemoPointer.svelte | .tap | border: 1px solid rgba(39, 87, 207, 0.45)
+src/routes/(home)/components/DemoPointer.svelte | .tap | border-radius: 999px
+src/routes/(home)/components/DemoPointer.svelte | .tap | background: rgba(39, 87, 207, 0.08)
+src/routes/(home)/components/DragTasksDemo.svelte | .track | position: relative
+src/routes/(home)/components/DragTasksDemo.svelte | .track | margin-left: 0.35rem
+src/routes/(home)/components/DragTasksDemo.svelte | .track | padding-left: 0.9rem
+src/routes/(home)/components/DragTasksDemo.svelte | .node | position: relative
+src/routes/(home)/components/DragTasksDemo.svelte | .node | display: flex
+src/routes/(home)/components/DragTasksDemo.svelte | .node | min-height: 1.35rem
+src/routes/(home)/components/DragTasksDemo.svelte | .node | align-items: center
+src/routes/(home)/components/DragTasksDemo.svelte | .node | gap: 0.35rem
+src/routes/(home)/components/DragTasksDemo.svelte | .dot | position: absolute
+src/routes/(home)/components/DragTasksDemo.svelte | .dot | top: 50%
+src/routes/(home)/components/DragTasksDemo.svelte | .dot | left: -0.9rem
+src/routes/(home)/components/DragTasksDemo.svelte | .dot | width: 0.5rem
+src/routes/(home)/components/DragTasksDemo.svelte | .dot | height: 0.5rem
+src/routes/(home)/components/DragTasksDemo.svelte | .dot | border: 1.5px solid #c8c8c8
+src/routes/(home)/components/DragTasksDemo.svelte | .dot | border-radius: 999px
+src/routes/(home)/components/DragTasksDemo.svelte | .badge | margin-left: auto
+src/routes/(home)/components/DragTasksDemo.svelte | .badge | flex-shrink: 0
+src/routes/(home)/components/DragTasksDemo.svelte | .badge | border-radius: 6px
+src/routes/(home)/components/DragTasksDemo.svelte | .badge | background: rgb(231, 231, 231)
+src/routes/(home)/components/DragTasksDemo.svelte | .badge | padding: 1px 4px
+src/routes/(home)/components/DragTasksDemo.svelte | .badge | font-size: 10px
+src/routes/(home)/components/DragTasksDemo.svelte | .badge | line-height: 1.3
+src/routes/(home)/components/DragTasksDemo.svelte | .badge | color: grey
+src/routes/(home)/components/DragTasksDemo.svelte | .badge | white-space: nowrap
+src/routes/(home)/components/DragTasksDemo.svelte | .badge.set | background: hsla(0, 100%, 0%, 0.6)
+src/routes/(home)/components/DragTasksDemo.svelte | .badge.set | color: white
+src/routes/(home)/components/DragTasksDemo.svelte | .chip | display: flex
+src/routes/(home)/components/DragTasksDemo.svelte | .chip | min-height: 1.35rem
+src/routes/(home)/components/DragTasksDemo.svelte | .chip | align-items: center
+src/routes/(home)/components/DragTasksDemo.svelte | .chip | overflow: hidden
+src/routes/(home)/components/DragTasksDemo.svelte | .chip | padding: 0 0.2rem
+src/routes/(home)/components/DragTasksDemo.svelte | .chip | background: transparent
+src/routes/(home)/components/DragTasksDemo.svelte | .chip | font-size: 0.75rem
+src/routes/(home)/components/DragTasksDemo.svelte | .chip | white-space: nowrap
+src/routes/(home)/components/DragTasksDemo.svelte | .hour | position: relative
+src/routes/(home)/components/MuxPlayer.svelte | mux-player | display: block
+src/routes/+layout.svelte | .center | position: absolute
+src/routes/+layout.svelte | .center | top: 50%
+src/routes/+layout.svelte | .center | left: 50%
+src/routes/[user]/components/Routines/RoutineItem.svelte | .selected | background: rgba(0, 89, 125, 0.1)
+src/routes/[user]/components/Routines/RoutineItem.svelte | .stat-bar | height: 6px
+src/routes/[user]/components/Routines/RoutineItem.svelte | .stat-bar | background: #4caf50
+src/routes/[user]/components/Routines/RoutineItem.svelte | .stat-bar | border-radius: 4px
+src/routes/[user]/components/Settings/DataExport/index.svelte | pre | background: #f5f5f5
+src/routes/[user]/components/Settings/DataExport/index.svelte | pre | padding: 12px
+src/routes/[user]/components/Settings/DataExport/index.svelte | pre | border-radius: 8px
+src/routes/[user]/components/Settings/DataExport/index.svelte | pre | font-size: 0.75rem
+src/routes/[user]/components/Settings/DataExport/index.svelte | pre | max-height: 200px
+src/routes/[user]/components/Settings/DataExport/index.svelte | pre | overflow: auto
+src/routes/[user]/components/Settings/DataExport/index.svelte | pre | white-space: pre-wrap
+src/routes/[user]/components/Settings/index.svelte | h2 | font-size: 1rem
+src/routes/[user]/components/Settings/index.svelte | h2 | font-weight: 600
+src/routes/[user]/components/TaskTree/Timeline.svelte | .timeline-line | pointer-events: none
+src/routes/[user]/components/TaskTree/Timeline.svelte | .timeline-line | position: absolute
+src/routes/[user]/components/TaskTree/Timeline.svelte | .timeline-line | width: 1px
+src/routes/[user]/components/TaskTree/Timeline.svelte | .timeline-line | background-color: rgb(240, 240, 240)
+src/routes/[user]/components/TaskTree/Timeline.svelte | .today-dot | pointer-events: none
+src/routes/[user]/components/TaskTree/Timeline.svelte | .today-dot | position: absolute
+src/routes/[user]/components/TaskTree/Timeline.svelte | .today-dot | z-index: 2
+src/routes/[user]/components/TaskTree/Timeline.svelte | .today-dot | width: 4px
+src/routes/[user]/components/TaskTree/Timeline.svelte | .today-dot | height: 4px
+src/routes/[user]/components/TaskTree/Timeline.svelte | .today-dot | border-radius: 50%
+src/routes/[user]/components/Templates/YearRhythm.svelte | .rhythm-container | width: 160px
+src/routes/[user]/components/Templates/YearRhythm.svelte | .rhythm-container | display: flex
+src/routes/[user]/components/Templates/YearRhythm.svelte | .rhythm-container | flex-direction: column
+src/routes/[user]/components/Templates/YearRhythm.svelte | .rhythm-container | gap: 0px
+src/routes/[user]/components/Templates/YearRhythm.svelte | .rhythm-line | height: 2px
+src/routes/[user]/components/Templates/YearRhythm.svelte | .rhythm-line | background-color: rgb(223, 223, 223)
+src/routes/[user]/components/Templates/YearRhythm.svelte | .rhythm-line | position: relative
+src/routes/[user]/components/Templates/YearRhythm.svelte | .rhythm-line | margin-top: 8px
+src/routes/[user]/components/Templates/YearRhythm.svelte | .rhythm-line | margin-bottom: 4px
+src/routes/[user]/components/Templates/YearRhythm.svelte | .month-marker | position: absolute
+src/routes/[user]/components/Templates/YearRhythm.svelte | .month-marker | width: 6px
+src/routes/[user]/components/Templates/YearRhythm.svelte | .month-marker | height: 6px
+src/routes/[user]/components/Templates/YearRhythm.svelte | .month-marker | border-radius: 50%
+src/routes/[user]/components/Templates/YearRhythm.svelte | .month-marker | top: -2px
+src/routes/[user]/components/Templates/YearRhythm.svelte | .months-text | font-size: 10px
+src/routes/[user]/components/Templates/YearRhythm.svelte | .months-text | color: rgb(80, 80, 80)
+src/routes/[user]/components/Templates/YearRhythm.svelte | .months-text | white-space: nowrap
+src/routes/[user]/components/Templates/YearRhythm.svelte | .months-text | overflow: hidden
+src/routes/[user]/components/Templates/YearRhythm.svelte | .months-text | text-overflow: ellipsis
+src/routes/[user]/components/Templates/components/TemplatePopup/MonthlyInput.svelte | .pattern-section | border-radius: 4px
+src/routes/[user]/components/Templates/components/TemplatePopup/MonthlyInput.svelte | .pattern-section | border: 2px solid rgb(238, 238, 238)
+src/routes/[user]/components/Templates/components/TemplatePopup/MonthlyInput.svelte | .pattern-section | cursor: pointer
+src/routes/[user]/components/Templates/components/TemplatePopup/MonthlyInput.svelte | .pattern-section | opacity: 0.4
+src/routes/[user]/components/Templates/components/TemplatePopup/MonthlyInput.svelte | .active | opacity: 1
+src/routes/[user]/components/Templates/components/TemplatePopup/MonthlyInputI.svelte | button | width: 38px
+src/routes/[user]/components/Templates/components/TemplatePopup/MonthlyInputI.svelte | button | height: 38px
+src/routes/[user]/components/Templates/components/TemplatePopup/MonthlyInputI.svelte | button | border: 1px solid #ddd
+src/routes/[user]/components/Templates/components/TemplatePopup/MonthlyInputI.svelte | button | border-radius: 4px
+src/routes/[user]/components/Templates/components/TemplatePopup/MonthlyInputI.svelte | button | font-size: 0.875rem
+src/routes/[user]/components/Templates/components/TemplatePopup/MonthlyInputI.svelte | .selected | color: white
+src/routes/[user]/components/TheSnackbar.svelte | .snack-wrap | position: fixed
+src/routes/[user]/components/TheSnackbar.svelte | .snack-wrap | bottom: 24px
+src/routes/[user]/components/TheSnackbar.svelte | .snack-wrap | left: 24px
+src/routes/[user]/components/TheSnackbar.svelte | .snack-wrap | z-index: 1000
+src/routes/[user]/components/TheSnackbar.svelte | .snackbar | display: flex
+src/routes/[user]/components/TheSnackbar.svelte | .snackbar | align-items: center
+src/routes/[user]/components/TheSnackbar.svelte | .snackbar | gap: 16px
+src/routes/[user]/components/TheSnackbar.svelte | .snackbar | background: rgba(0, 0, 0, 0.85)
+src/routes/[user]/components/TheSnackbar.svelte | .snackbar | color: white
+src/routes/[user]/components/TheSnackbar.svelte | .snackbar | padding: 14px 20px
+src/routes/[user]/components/TheSnackbar.svelte | .snackbar | border-radius: 8px
+src/routes/[user]/components/TheSnackbar.svelte | .snackbar | font-size: 14px
+src/routes/[user]/components/TheSnackbar.svelte | .snackbar | min-width: 250px
+src/routes/[user]/components/TheSnackbar.svelte | .undo-button | color: #9ecbff
+src/routes/[user]/components/TheSnackbar.svelte | .undo-button | padding: 4px 8px
+src/routes/[user]/components/TheSnackbar.svelte | .undo-button | font-weight: 600
+src/routes/[user]/components/TheSnackbar.svelte | .undo-button | margin-left: auto
+src/routes/[user]/components/TheSnackbar.svelte | .undo-button | font-size: 0.875rem
