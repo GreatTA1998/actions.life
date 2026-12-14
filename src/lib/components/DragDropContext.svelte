@@ -221,23 +221,15 @@
     return { id: '', el: null, origin: 'list', sx: 0, sy: 0, offsetX: 0, offsetY: 0, active: false, x1: 0, y1: 0, x2: 0, y2: 0, width: 0, height: 0 }
   }
 
-  function placeOnList ({ parentID, rooms, index, startDateISO, unschedule = false }) {
+  function placeOnList ({ parentID, rooms, index, dropChanges }) {
     const { id, origin } = $draggedItem
     if (origin === 'list' && (rooms[index]?.id === id || rooms[index - 1]?.id === id)) return // dropped next to itself
-    const kvChanges = {
-      parentID,
-      orderValue: computeOrderValue(index, rooms),
-      onList: true
-    }
-    if (startDateISO !== undefined) {
-      kvChanges.startDateISO = startDateISO
-      kvChanges.startTime = ''
-    }
-    else if (unschedule || origin !== 'list') {
+    const kvChanges = { parentID, orderValue: computeOrderValue(index, rooms), onList: true }
+    if (origin !== 'list') {
       kvChanges.startTime = ''
       kvChanges.startDateISO = ''
     }
-    return Task.update({ id, kvChanges })
+    return Task.update({ id, kvChanges: { ...kvChanges, ...dropChanges } })
   }
 
   function placeOnCal ({ startDateISO, startTime }) {

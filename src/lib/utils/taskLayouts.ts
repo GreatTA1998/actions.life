@@ -8,23 +8,23 @@ export type LayoutTask = {
   startDateISO: string
 }
 
-// How a task lays out its children: their order, the date a drop at an index gets
-// (undefined keeps the dropped task's date), and the gap drawn below each child.
+// How a task lays out its children: their order, the field changes a drop at an
+// index applies (none keeps the dropped task's date), and the gap drawn below each child.
 export type TaskLayout = {
   sortChildren: (children: LayoutTask[]) => LayoutTask[]
-  startDateISOForDrop: (siblings: LayoutTask[], index: number) => string | undefined
+  dropChanges: (siblings: LayoutTask[], index: number) => Partial<{ startDateISO: string, startTime: string }>
   marginBelow: (siblings: LayoutTask[], index: number) => number
 }
 
 export const listLayout: TaskLayout = {
   sortChildren: (children) => children,
-  startDateISOForDrop: () => undefined,
+  dropChanges: () => ({}),
   marginBelow: () => 0
 }
 
 export const timelineLayout: TaskLayout = {
   sortChildren: (children) => children.toSorted(chronologically),
-  startDateISOForDrop,
+  dropChanges: (siblings, index) => ({ startDateISO: dateForDrop(siblings, index), startTime: '' }),
   marginBelow
 }
 
@@ -49,7 +49,7 @@ function shiftDays (iso: string, days: number) {
   return DateTime.fromISO(iso).plus({ days }).toFormat('yyyy-MM-dd')
 }
 
-function startDateISOForDrop (siblings: LayoutTask[], index: number) {
+function dateForDrop (siblings: LayoutTask[], index: number) {
   const next = siblings[index]
   if (next) {
     if (next.startDateISO) return shiftDays(next.startDateISO, -1)
