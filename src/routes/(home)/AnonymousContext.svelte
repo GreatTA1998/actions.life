@@ -8,7 +8,7 @@
   } from 'firebase/auth'
   import { onMount } from 'svelte'
   import { initializeSeedData } from '$lib/db/seed.js'
-  import { linkDemoGoogleCalendarAccount } from '$lib/db/demoGoogleAccount.js'
+  import { fetchDemoGoogleTokens, linkDemoGoogleCalendarAccount } from '$lib/db/demoGoogleAccount.js'
 
   let { children } = $props()
 
@@ -18,13 +18,14 @@
     const result = await signInAnonymously($firebaseAuth)
 
     if (getAdditionalUserInfo(result).isNewUser) {
-      // seed not awaited: listeners show pending writes at once, the server ack takes ~3s
+      const tokens = await fetchDemoGoogleTokens()
+      // writes not awaited: listeners show pending writes at once, the server ack takes ~3s
+      linkDemoGoogleCalendarAccount(result.user.uid, tokens)
       initializeSeedData(User.schema.parse({
         ...$firebaseAuth.currentUser,
         email: '',
         ...defaultFontAndDensity(window.innerWidth)
       }))
-      await linkDemoGoogleCalendarAccount(result.user.uid)
     }
     uid = result.user.uid
   })
