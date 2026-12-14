@@ -14,8 +14,7 @@ import { getPreviewSpan } from '$lib/utils/rrule.js'
 //   created, so the open calendar is full at whatever hour someone arrives
 // fixedTime — keep an exact clock time (used for habit history)
 
-// Not awaited: listeners show pending writes at once, the server ack takes ~3s.
-export function initializeSeedData (newUser) {
+export async function initializeSeedData (newUser) {
   const prevEndISO = DateTime.utc().minus({ days: 1 }).toFormat('yyyy-MM-dd')
   const { uid } = newUser
   const batch = writeBatch(db)
@@ -51,7 +50,7 @@ export function initializeSeedData (newUser) {
     tags: TAGS,
   })
 
-  batch.commit()
+  await batch.commit()
 }
 
 function resolveRelativeDates (tasks) {

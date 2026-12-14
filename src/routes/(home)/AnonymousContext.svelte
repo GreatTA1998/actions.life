@@ -18,12 +18,13 @@
     const result = await signInAnonymously($firebaseAuth)
 
     if (getAdditionalUserInfo(result).isNewUser) {
+      // not awaited: listeners show pending writes at once, the server ack takes ~3s
       initializeSeedData(User.schema.parse({
         ...$firebaseAuth.currentUser,
         email: '',
         ...defaultFontAndDensity(window.innerWidth)
       }))
-      await linkDemoGoogleCalendarAccount(result.user.uid)
+      linkDemoGoogleCalendarAccount(result.user.uid)
     }
     uid = result.user.uid
   })
