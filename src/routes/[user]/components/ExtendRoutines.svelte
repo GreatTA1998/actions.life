@@ -3,7 +3,7 @@
   import { DateTime } from 'luxon'
   import { getContext, onMount } from 'svelte'
   import { user } from '$lib/store'
-  import { runTransaction, doc } from 'firebase/firestore'
+  import { runTransaction, waitForPendingWrites, doc } from 'firebase/firestore'
   import { db } from '$lib/db/init.js'
   import { reportError } from '$lib/utils/errors.js'
   import Task from '$lib/db/models/Task.js'
@@ -13,6 +13,7 @@
   onMount(async () => {
     const today = DateTime.utc().toFormat('yyyy-MM-dd')
     const userRef = doc(db, `/users/${$user.uid}`)
+    await waitForPendingWrites(db) // transactions read the server, which may not have a new demo account's seed yet
 
     // prevent race condition from two devices opening the app
     const claimed = await runTransaction(db, async (tx) => {
