@@ -22,8 +22,7 @@
       // writes not awaited: listeners show pending writes at once, the server ack takes ~3s
       linkDemoGoogleCalendarAccount(result.user.uid, tokens)
       initializeSeedData(User.schema.parse({
-        ...$firebaseAuth.currentUser,
-        email: '',
+        uid: result.user.uid,
         ...defaultFontAndDensity(window.innerWidth)
       }))
     }
