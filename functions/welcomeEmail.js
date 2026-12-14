@@ -1,7 +1,7 @@
 const postmark = require('postmark')
 const admin = require('firebase-admin')
 const { defineString, defineBoolean } = require('firebase-functions/params')
-const { onDocumentWritten } = require('firebase-functions/v2/firestore')
+const { onCall } = require('firebase-functions/v2/https')
 const { getFirestore, FieldValue } = require('firebase-admin/firestore')
 
 const POSTMARK_API_KEY = defineString('POSTMARK_API_KEY')
@@ -13,21 +13,15 @@ const CLOSE = "And you can always just email me if you're having difficulties us
 const TEXT = `Hello!\n\n${INTRO}\n\nHere's the long tutorial (5 minutes) if you ever want it: ${TUTORIAL}\n\n${CLOSE}\n\nElton`
 const HTML = `<p>Hello!</p>\n<p>${INTRO}</p>\n<p>Here's the long tutorial (5 minutes) if you ever want it: <a href="${TUTORIAL}">${TUTORIAL}</a></p>\n<p>${CLOSE}</p>\n<p>Elton</p>`
 
-// First Google conversion only: email goes from empty to set. Existing
-// accounts already have an email, so later writes do not send. Off until
-// WELCOME_EMAIL_ENABLED is true. Delivery is at-least-once, so the
-// welcomeEmailSentAt claim is what keeps a redelivered event from sending twice.
-exports.sendWelcomeEmail = onDocumentWritten({
-  document: 'users/{uid}',
-  database: 'schema-compliant',
-  region: 'asia-northeast1',
-  retry: true
-}, async (event) => {
-  const email = event.data?.after.get('email')
-  if (!WELCOME_EMAIL_ENABLED.value() || !email || event.data.before.get('email')) return
+// Off until WELCOME_EMAIL_ENABLED is true. Recipient is the verified Auth
+// token email. The welcomeEmailSentAt claim keeps a second call from sending twice.
+exports.sendWelcomeEmail = onCall({ cors: true }, async (request) => {
+  const token = request.auth?.token
+  const email = token?.email
+  if (!WELCOME_EMAIL_ENABLED.value() || !email || !token.email_verified || token.firebase.sign_in_provider === 'anonymous') return
 
   const db = getFirestore(admin.app(), 'schema-compliant')
-  const ref = db.doc('users/' + event.params.uid)
+  const ref = db.doc('users/' + request.auth.uid)
   const claimed = await db.runTransaction(async (transaction) => {
     const user = await transaction.get(ref)
     if (!user.exists || user.get('welcomeEmailSentAt')) return false
