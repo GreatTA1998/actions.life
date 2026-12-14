@@ -2,6 +2,8 @@
   import RecursiveTask from './RecursiveTask.svelte'
   import Dropzone from './Dropzone.svelte'
   import DateBadge from './DateBadge.svelte'
+  import PopoverMenu from '$lib/components/PopoverMenu.svelte'
+  import DatePicker from '$lib/components/DatePicker.svelte'
   import { getRandomColor } from '$lib/utils/core.js'
   import { DateTime } from 'luxon'
   import { getContext } from 'svelte'
@@ -123,9 +125,20 @@
             openTaskPopup(child)
           }}/>
         {:else}
-          <button onclick={() => openTaskPopup(child)}
-            class="shrink-0 w-[28px] h-[20px] rounded-[6px] border border-dashed border-[rgb(190,190,190)]"
-          ></button>
+          <PopoverMenu>
+            {#snippet activator ({ anchorName, open })}
+              <button onclick={open} style:anchor-name={anchorName}
+                class="shrink-0 w-[28px] h-[20px] rounded-[6px] border border-dashed border-[rgb(190,190,190)]"
+              ></button>
+            {/snippet}
+
+            {#snippet content ({ close })}
+              <DatePicker
+                onChange={startDateISO => Task.update({ id: child.id, kvChanges: { startDateISO } })}
+                onclose={close}
+              />
+            {/snippet}
+          </PopoverMenu>
         {/if}
       {/snippet}
 
