@@ -2,7 +2,7 @@
   {@attach registerDropzone({ 
     id,
     clipRectFunction: clipRectFunction(),
-    onDrop: () => placeOnList({ parentID, rooms: roomsInThisLevel, index: idxInThisLevel })
+    onDrop: () => placeOnList({ parentID, rooms: roomsInThisLevel, index: idxInThisLevel, dropChanges })
   })}
   onclick={e => {
     e.stopPropagation();
@@ -50,7 +50,8 @@
     parentID = '',
     debugColor = 'red',
     extraClass = '',
-    extraStyle = ''
+    extraStyle = '',
+    dropChanges
   } = $props()
 
   const id = randomID()
