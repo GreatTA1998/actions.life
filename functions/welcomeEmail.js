@@ -13,8 +13,8 @@ const TEXT = `Hello!\n\n${INTRO}\n\nHere's the long tutorial (5 minutes) if you 
 const HTML = `<p>Hello!</p>\n<p>${INTRO}</p>\n<p>Here's the long tutorial (5 minutes) if you ever want it: <a href="${TUTORIAL}">${TUTORIAL}</a></p>\n<p>${CLOSE}</p>\n<p>Elton</p>`
 
 exports.sendWelcomeEmail = onCall({ cors: true }, async (request) => {
-  const token = request.auth?.token
-  if (!token?.email || !token.email_verified) return
+  const { email, email_verified } = request.auth.token
+  if (!email || !email_verified) return
 
   const db = getFirestore(admin.app(), 'schema-compliant')
   const ref = db.doc('users/' + request.auth.uid)
@@ -29,7 +29,7 @@ exports.sendWelcomeEmail = onCall({ cors: true }, async (request) => {
   try {
     await new postmark.ServerClient(POSTMARK_API_KEY.value()).sendEmail({
       From: FROM,
-      To: token.email,
+      To: email,
       ReplyTo: FROM,
       Subject: 'Welcome to actions.life',
       HtmlBody: HTML,
