@@ -1,11 +1,10 @@
 const postmark = require('postmark')
 const admin = require('firebase-admin')
-const { defineString, defineBoolean } = require('firebase-functions/params')
+const { defineString } = require('firebase-functions/params')
 const { onCall } = require('firebase-functions/v2/https')
 const { getFirestore, FieldValue } = require('firebase-admin/firestore')
 
 const POSTMARK_API_KEY = defineString('POSTMARK_API_KEY')
-const WELCOME_EMAIL_ENABLED = defineBoolean('WELCOME_EMAIL_ENABLED', { default: false })
 const FROM = 'elton@explanations.io'
 const TUTORIAL = 'https://youtu.be/SmrK_Ni918o?si=a25Cp_DMM52cLErT'
 const INTRO = "Thanks for trying actions.life! It has a difficult learning curve, but it works because you can be confident that everything you want to do can be found on that one page, whether it's a small chore or a long-term project."
@@ -13,11 +12,9 @@ const CLOSE = "And you can always just email me if you're having difficulties us
 const TEXT = `Hello!\n\n${INTRO}\n\nHere's the long tutorial (5 minutes) if you ever want it: ${TUTORIAL}\n\n${CLOSE}\n\nElton`
 const HTML = `<p>Hello!</p>\n<p>${INTRO}</p>\n<p>Here's the long tutorial (5 minutes) if you ever want it: <a href="${TUTORIAL}">${TUTORIAL}</a></p>\n<p>${CLOSE}</p>\n<p>Elton</p>`
 
-// Off until WELCOME_EMAIL_ENABLED is true. Recipient is the verified Auth
-// token email. The welcomeEmailSentAt claim keeps a second call from sending twice.
 exports.sendWelcomeEmail = onCall({ cors: true }, async (request) => {
   const token = request.auth?.token
-  if (!WELCOME_EMAIL_ENABLED.value() || !token?.email || !token.email_verified) return
+  if (!token?.email || !token.email_verified) return
 
   const db = getFirestore(admin.app(), 'schema-compliant')
   const ref = db.doc('users/' + request.auth.uid)
