@@ -13,7 +13,7 @@
   onMount(async () => {
     const today = DateTime.utc().toFormat('yyyy-MM-dd')
     const userRef = doc(db, `/users/${$user.uid}`)
-    await waitForPendingWrites(db) // transactions read the server, which may not have a new demo account's seed yet
+    await waitForPendingWrites(db) // unlike onSnapshot, transactions bypass local cache; wait for unawaited demo seed writes to reach the server
 
     // prevent race condition from two devices opening the app
     const claimed = await runTransaction(db, async (tx) => {
