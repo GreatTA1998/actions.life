@@ -11,19 +11,19 @@ export type LayoutTask = {
 // How a task lays out its children: their order, the field changes a drop at an
 // index applies (none keeps the dropped task's date), and the gap drawn below each child.
 export type TaskLayout = {
-  sortChildren: (children: LayoutTask[]) => LayoutTask[]
+  sort: (children: LayoutTask[]) => LayoutTask[]
   dropChanges: (siblings: LayoutTask[], index: number) => Partial<{ startDateISO: string, startTime: string }>
   marginBelow: (siblings: LayoutTask[], index: number) => number
 }
 
 export const listLayout: TaskLayout = {
-  sortChildren: (children) => children,
+  sort: (children) => children,
   dropChanges: () => ({}),
   marginBelow: () => 0
 }
 
 export const timelineLayout: TaskLayout = {
-  sortChildren: (children) => children.toSorted(chronologically),
+  sort: (children) => children.toSorted(chronologically),
   dropChanges: (siblings, index) => ({ startDateISO: dateForDrop(siblings, index), startTime: '' }),
   marginBelow
 }

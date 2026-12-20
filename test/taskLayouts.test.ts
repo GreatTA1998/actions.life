@@ -7,14 +7,14 @@ const children = [dated('undated', 1, ''), dated('later', 2, '2026-12-20'), date
 
 describe('listLayout', () => {
   it('keeps the order, keeps the dropped date and adds no gap', () => {
-    assert.deepEqual(listLayout.sortChildren(children), children)
+    assert.deepEqual(listLayout.sort(children), children)
     assert.deepEqual(listLayout.dropChanges(children, 1), {})
     assert.equal(listLayout.marginBelow(children, 1), 0)
   })
 })
 
 describe('timelineLayout', () => {
-  const siblings = timelineLayout.sortChildren(children)
+  const siblings = timelineLayout.sort(children)
 
   it('sorts dated tasks chronologically, then undated tasks', () => {
     assert.deepEqual(siblings.map(task => task.id), ['sooner', 'later', 'undated'])

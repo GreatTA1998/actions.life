@@ -33,7 +33,7 @@
 
   let n = $derived(task.children.length)
   let layout = $derived(task.childrenLayout === 'timeline' ? timelineLayout : listLayout)
-  let siblings = $derived(layout.sortChildren(task.children))
+  let siblings = $derived(layout.sort(task.children))
   let fontSize = $derived(depth === 1 ? rootFontSize() : subFontSize())
   let overdue = $derived(!task.isDone && task.startDateISO < DateTime.now().toFormat('yyyy-MM-dd'))
   const debugColor = getRandomColor()
