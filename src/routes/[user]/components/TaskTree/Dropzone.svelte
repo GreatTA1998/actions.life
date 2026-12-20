@@ -3,7 +3,7 @@
     id,
     clipRectFunction: clipRectFunction(),
     onDrop: () => placeOnList({ parentID, rooms: roomsInThisLevel, index: idxInThisLevel, dropChanges }),
-    ignoreIf: isAdjacentToDragged,
+    ignoreIf: () => isAdjacentToDragged(roomsInThisLevel, idxInThisLevel),
   })}
   onclick={e => {
     e.stopPropagation();
@@ -40,7 +40,7 @@
   import { getContext } from 'svelte'
 
   const { 
-    registerDropzone, bestDropzoneID, dropPreviewCSS, draggedItem,
+    registerDropzone, bestDropzoneID, dropPreviewCSS, isAdjacentToDragged,
     computeOrderValue, placeOnList
   } = getContext('drag-drop')
   const { dzRootHeight, dzSubHeight, debug, clipRectFunction, rootFontSize, subFontSize } = getContext('list-config')
@@ -58,10 +58,4 @@
 
   const id = randomID()
   let anchorID = $derived(`--dropzone-${id}`)
-
-  function isAdjacentToDragged () {
-    const { id: draggedTaskID, origin } = $draggedItem
-    if (origin !== 'list') return false
-    return roomsInThisLevel[idxInThisLevel]?.id === draggedTaskID || roomsInThisLevel[idxInThisLevel - 1]?.id === draggedTaskID
-  }
 </script>

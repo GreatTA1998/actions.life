@@ -19,7 +19,7 @@
   const { 
     registerDropzone, 
     startMouseDrag, startTouchDrag, 
-    bestDropzoneID, dropPreviewCSS, placeOnList, draggedItem
+    bestDropzoneID, dropPreviewCSS, placeOnList, isAdjacentToDragged
    } = getContext('drag-drop')
   const { indent, rootFontSize, subFontSize, debug, clipRectFunction } = getContext('list-config')
 
@@ -47,10 +47,6 @@
       debugColor
     }
   }
-  function isFirstChildDragged () {
-    const { id: draggedTaskID, origin } = $draggedItem
-    return origin === 'list' && siblings[0]?.id === draggedTaskID
-  }
 </script>
 
 <div class="relative" data-task-id={task.id} style:border="{debug() ? 1 : 0}px solid {debugColor}">
@@ -59,7 +55,7 @@
       id, 
       clipRectFunction: clipRectFunction(),
       onDrop: () => placeOnList({ parentID: task.id, rooms: siblings, index: 0, dropChanges: layout.dropChanges(siblings, 0) }),
-      ignoreIf: isFirstChildDragged,
+      ignoreIf: () => isAdjacentToDragged(siblings, 0),
     })}
     onmousedown={e => startMouseDrag({ e, id: task.id })}
     ontouchstart={e => startTouchDrag({ e, id: task.id })}

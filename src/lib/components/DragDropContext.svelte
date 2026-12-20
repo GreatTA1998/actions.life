@@ -24,7 +24,8 @@
   setContext('drag-drop', {
     draggedItem, bestDropzoneID, dropPreviewCSS, scrollCalRect,
     startMouseDrag, startTouchDrag, computeOrderValue, registerDropzone,
-    placeOnList, placeOnCal, placeInDayHeader, placeInTaskElement
+    placeOnList, placeOnCal, placeInDayHeader, placeInTaskElement,
+    isAdjacentToDragged
   })
 
   onDestroy(reset)
@@ -178,6 +179,12 @@
   function insideDragged (node) {
     const id = $draggedItem.id
     return id && node.closest(`[data-task-id="${CSS.escape(id)}"]`)
+  }
+
+  function isAdjacentToDragged (rooms, index) {
+    const { id, origin } = $draggedItem
+    if (origin !== 'list') return false
+    return rooms[index]?.id === id || rooms[index - 1]?.id === id
   }
 
   function pickZone () {
