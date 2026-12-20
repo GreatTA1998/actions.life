@@ -9,6 +9,7 @@
 
   function openPopup () {
     setupPrompt = 'Set me up on actions.life: ' + window.location.origin + '/mcp.md'
+    copied = false
     popupOpen = true
   }
 
@@ -38,7 +39,7 @@
         <button class="rounded-md px-4 py-2 font-medium text-white bg-[var(--logo-twig-color)]" onclick={copySetupPrompt}>
           {copied ? 'Copied' : 'Copy prompt'}
         </button>
-        <button class="rounded-md px-4 py-2 font-medium text-white" style:background-color="grey" onclick={() => popupOpen = false}>
+        <button class="rounded-md px-4 py-2 font-medium text-white bg-[grey]" onclick={() => popupOpen = false}>
           Done
         </button>
       </div>
