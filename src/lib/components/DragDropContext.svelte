@@ -223,7 +223,6 @@
 
   function placeOnList ({ parentID, rooms, index, dropChanges }) {
     const { id, origin } = $draggedItem
-    if (origin === 'list' && (rooms[index]?.id === id || rooms[index - 1]?.id === id)) return // dropped next to itself
     const kvChanges = { parentID, orderValue: computeOrderValue(index, rooms), onList: true }
     if (origin !== 'list') {
       kvChanges.startTime = ''
