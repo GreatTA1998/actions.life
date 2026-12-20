@@ -18,13 +18,14 @@
     const result = await signInAnonymously($firebaseAuth)
 
     if (getAdditionalUserInfo(result).isNewUser) {
-      const tokens = await fetchDemoGoogleTokens()
       // writes not awaited: listeners show pending writes at once, the server ack takes ~3s
-      linkDemoGoogleCalendarAccount(result.user.uid, tokens)
       initializeSeedData(User.schema.parse({
         uid: result.user.uid,
         ...defaultFontAndDensity(window.innerWidth)
-      }))
+      })).catch(console.error)
+      fetchDemoGoogleTokens()
+        .then(tokens => linkDemoGoogleCalendarAccount(result.user.uid, tokens))
+        .catch(console.error)
     }
     uid = result.user.uid
   })
