@@ -103,7 +103,7 @@
       {/if}
         
       {#if inTimeline}
-        <TimelineDateBadge {task} onOpenTask={() => openTaskPopup(task)} />
+        <TimelineDateBadge {task} />
       {:else if task.startDateISO}
         <div onclick={() => openTaskPopup(task)} class="flex items-center shrink-0" style:color={overdue ? 'red' : 'var(--fine-control-color)'}>
           <MslCalendarTodayOutline class="shrink-0" style="width: 0.75rem; height: 0.75rem"/>
