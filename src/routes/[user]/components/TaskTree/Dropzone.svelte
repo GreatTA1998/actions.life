@@ -2,7 +2,7 @@
   {@attach registerDropzone({ 
     id,
     clipRectFunction: clipRectFunction(),
-    onDrop: () => placeOnList({ parentID, rooms: roomsInThisLevel, index: idxInThisLevel, dropChanges }),
+    onDrop: () => placeOnList({ parentID, rooms: roomsInThisLevel, index: idxInThisLevel, slotFields }),
     ignoreIf: () => isAdjacentToDragged(roomsInThisLevel, idxInThisLevel),
   })}
   onclick={e => {
@@ -14,7 +14,7 @@
         onList: true,
         orderValue: computeOrderValue(idxInThisLevel, roomsInThisLevel),
         parentID,
-        ...dropChanges
+        ...slotFields
       },
       onCreate () {
         overrideOptions.set({
@@ -53,7 +53,7 @@
     debugColor = 'red',
     extraClass = '',
     extraStyle = '',
-    dropChanges
+    slotFields
   } = $props()
 
   const id = randomID()

@@ -43,7 +43,7 @@
       roomsInThisLevel: siblings,
       idxInThisLevel: i,
       parentID: task.id,
-      dropChanges: layout.dropChanges(siblings, i),
+      slotFields: layout.fieldsAt(siblings, i),
       debugColor
     }
   }
@@ -54,7 +54,7 @@
     {@attach registerDropzone({ 
       id, 
       clipRectFunction: clipRectFunction(),
-      onDrop: () => placeOnList({ parentID: task.id, rooms: siblings, index: 0, dropChanges: layout.dropChanges(siblings, 0) }),
+      onDrop: () => placeOnList({ parentID: task.id, rooms: siblings, index: 0, slotFields: layout.fieldsAt(siblings, 0) }),
       ignoreIf: () => isAdjacentToDragged(siblings, 0),
     })}
     onmousedown={e => startMouseDrag({ e, id: task.id })}
