@@ -17,8 +17,7 @@ const HTML = `<p>Hello!</p>\n<p>${INTRO}</p>\n<p>Here's the long tutorial (5 min
 // token email. The welcomeEmailSentAt claim keeps a second call from sending twice.
 exports.sendWelcomeEmail = onCall({ cors: true }, async (request) => {
   const token = request.auth?.token
-  const email = token?.email
-  if (!WELCOME_EMAIL_ENABLED.value() || !email || !token.email_verified || token.firebase.sign_in_provider === 'anonymous') return
+  if (!WELCOME_EMAIL_ENABLED.value() || !token?.email || !token.email_verified || token.firebase.sign_in_provider === 'anonymous') return
 
   const db = getFirestore(admin.app(), 'schema-compliant')
   const ref = db.doc('users/' + request.auth.uid)
@@ -33,7 +32,7 @@ exports.sendWelcomeEmail = onCall({ cors: true }, async (request) => {
   try {
     await new postmark.ServerClient(POSTMARK_API_KEY.value()).sendEmail({
       From: FROM,
-      To: email,
+      To: token.email,
       ReplyTo: FROM,
       Subject: 'Welcome to actions.life',
       HtmlBody: HTML,
