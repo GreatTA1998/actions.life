@@ -2,11 +2,13 @@
   import DateBadge from './DateBadge.svelte'
   import PopoverMenu from '$lib/components/PopoverMenu.svelte'
   import DatePicker from '$lib/components/DatePicker.svelte'
-  import Task from '$lib/db/models/Task.js'
+  import { getContext } from 'svelte'
   import { DateTime } from 'luxon'
   import type { LayoutTask } from '$lib/utils/taskLayouts.ts'
 
   let props: { task: LayoutTask } = $props()
+
+  const { Task } = getContext<{ Task: typeof import('$lib/db/models/Task.js').default }>('app')
 </script>
 
 <PopoverMenu>
