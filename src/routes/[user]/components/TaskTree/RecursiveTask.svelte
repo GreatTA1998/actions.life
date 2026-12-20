@@ -66,10 +66,7 @@
     class="flex flex-col select-none px-[var(--left-padding)] text-[#1a1a1a]"
   >
     <div class="flex items-center gap-x-1">
-      <div class="shrink-0 relative">
-        {#if inTimeline}
-          <div class="absolute inset-0 pointer-events-none" style:anchor-name={anchorName(task)}></div>
-        {/if}
+      <div class="shrink-0" style:anchor-name={inTimeline ? anchorName(task) : null}>
         
         {#if task.iconURL}
           <DoodleIcon iconTask={task} size={fontSize} scaleToFit />
