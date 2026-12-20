@@ -27,6 +27,12 @@ describe('timelineLayout', () => {
     assert.equal(timelineLayout.dropChanges(siblings.slice(0, 2), 2).startDateISO, '2026-12-21')
   })
 
+  it('keeps the date when dropping between siblings on the same day or one day apart', () => {
+    const sameDay = [dated('first', 1, '2026-12-10'), dated('second', 2, '2026-12-10'), dated('third', 3, '2026-12-11')]
+    assert.equal(timelineLayout.dropChanges(sameDay, 1).startDateISO, '2026-12-10')
+    assert.equal(timelineLayout.dropChanges(sameDay, 2).startDateISO, '2026-12-10')
+  })
+
   it('spaces dated tasks by the days between them', () => {
     assert.equal(timelineLayout.marginBelow(siblings, 0), 4)
     assert.equal(timelineLayout.marginBelow(siblings, 1), 0)

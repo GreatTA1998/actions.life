@@ -13,7 +13,8 @@
       modifiers: {
         onList: true,
         orderValue: computeOrderValue(idxInThisLevel, roomsInThisLevel),
-        parentID
+        parentID,
+        ...dropChanges
       },
       onCreate () {
         overrideOptions.set({

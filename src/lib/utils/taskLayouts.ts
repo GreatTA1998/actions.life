@@ -50,10 +50,13 @@ function shiftDays (iso: string, days: number) {
 }
 
 function dateForDrop (siblings: LayoutTask[], index: number) {
+  const previous = siblings[index - 1]
   const next = siblings[index]
   if (next) {
-    if (next.startDateISO) return shiftDays(next.startDateISO, -1)
-    return ''
+    if (!next.startDateISO) return ''
+    const beforeNext = shiftDays(next.startDateISO, -1)
+    if (previous?.startDateISO && previous.startDateISO > beforeNext) return previous.startDateISO
+    return beforeNext
   }
   const last = siblings.at(-1)
   if (last?.startDateISO) return shiftDays(last.startDateISO, 1)
