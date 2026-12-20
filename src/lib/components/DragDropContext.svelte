@@ -24,7 +24,8 @@
   setContext('drag-drop', {
     draggedItem, bestDropzoneID, dropPreviewCSS, scrollCalRect,
     startMouseDrag, startTouchDrag, computeOrderValue, registerDropzone,
-    placeOnList, placeOnCal, placeInDayHeader, placeInTaskElement
+    placeOnList, placeOnCal, placeInDayHeader, placeInTaskElement,
+    isAdjacentToDragged
   })
 
   onDestroy(reset)
@@ -180,6 +181,12 @@
     return id && node.closest(`[data-task-id="${CSS.escape(id)}"]`)
   }
 
+  function isAdjacentToDragged (rooms, index) {
+    const { id, origin } = $draggedItem
+    if (origin !== 'list') return false
+    return rooms[index]?.id === id || rooms[index - 1]?.id === id
+  }
+
   function pickZone () {
     const { x1, y1, x2 } = $draggedItem
     const hits = []
@@ -221,17 +228,14 @@
     return { id: '', el: null, origin: 'list', sx: 0, sy: 0, offsetX: 0, offsetY: 0, active: false, x1: 0, y1: 0, x2: 0, y2: 0, width: 0, height: 0 }
   }
 
-  function placeOnList ({ parentID, rooms, index, unschedule = false }) {
-    const kvChanges = {
-      parentID,
-      orderValue: computeOrderValue(index, rooms),
-      onList: true
-    }
-    if (unschedule || $draggedItem.origin !== 'list') {
+  function placeOnList ({ parentID, rooms, index, overrides }) {
+    const { id, origin } = $draggedItem
+    const kvChanges = { parentID, orderValue: computeOrderValue(index, rooms), onList: true }
+    if (origin !== 'list') {
       kvChanges.startTime = ''
       kvChanges.startDateISO = ''
     }
-    return Task.update({ id: $draggedItem.id, kvChanges })
+    return Task.update({ id, kvChanges: { ...kvChanges, ...overrides } })
   }
 
   function placeOnCal ({ startDateISO, startTime }) {

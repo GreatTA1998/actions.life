@@ -1,14 +1,14 @@
 <script>
   import User from '$lib/db/models/User.js'
   import { breakpoints, calendarDensity } from '$lib/utils/constants.js'
-  import { firebaseAuth, user } from '$lib/store'
+  import { firebaseAuth } from '$lib/store'
   import { 
     signInAnonymously,
     getAdditionalUserInfo,
   } from 'firebase/auth'
   import { onMount } from 'svelte'
   import { initializeSeedData } from '$lib/db/seed.js'
-  import { linkDemoGoogleCalendarAccount } from '$lib/db/demoGoogleAccount.js'
+  import { fetchDemoGoogleTokens, linkDemoGoogleCalendarAccount } from '$lib/db/demoGoogleAccount.js'
 
   let { children } = $props()
 
@@ -18,13 +18,14 @@
     const result = await signInAnonymously($firebaseAuth)
 
     if (getAdditionalUserInfo(result).isNewUser) {
-      const mirrorDoc = await User.create({
-        ...$firebaseAuth.currentUser,
+      // writes not awaited: listeners show pending writes at once, the server ack takes ~3s
+      initializeSeedData(User.schema.parse({
+        uid: result.user.uid,
         ...defaultFontAndDensity(window.innerWidth)
-      })
-      user.set(mirrorDoc) // needed to read $user.maxOrderValue for seed data
-      await initializeSeedData()
-      await linkDemoGoogleCalendarAccount(result.user.uid)
+      })).catch(console.error)
+      fetchDemoGoogleTokens()
+        .then(tokens => linkDemoGoogleCalendarAccount(result.user.uid, tokens))
+        .catch(console.error)
     }
     uid = result.user.uid
   })

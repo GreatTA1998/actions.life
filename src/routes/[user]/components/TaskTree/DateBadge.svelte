@@ -1,8 +1,8 @@
 <script>
   import { DateTime } from 'luxon'
-  import { round } from '$lib/utils/core.js'
+  import { ui } from '$lib/lang.svelte.ts'
 
-  let { iso, onclick } = $props()
+  let { iso, onclick, style } = $props()
 
   function isPast (iso) {
     const dt = DateTime.fromISO(iso)
@@ -23,16 +23,18 @@
     if (days === 1) return 'tomorrow'
 
     const d = Math.abs(days)
-    const amount =
-      d < 28 ? `${d}d` :
-      d < 365 ? `${round(d / 30)}mo` :
-      `${round(d / 365)}y`
+    if (d >= 28) {
+      const localizedDate = target.setLocale(ui.lang)
+      if (target.year !== today.year) return localizedDate.toLocaleString({ year: 'numeric', month: 'short', day: 'numeric' })
+      return localizedDate.toLocaleString({ month: 'short', day: 'numeric' })
+    }
+    const amount = `${d}d`
 
     return days < 0 ? `${amount} ago` : `in ${amount}`
   } 
 </script>
 
-<button {onclick} 
+<button {onclick} {style} 
   class={[
     'text-xs whitespace-nowrap shrink-0 py-[2px] px-[4px] rounded-[6px]',
     'text-center flex items-center',

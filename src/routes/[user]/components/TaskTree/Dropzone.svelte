@@ -2,7 +2,8 @@
   {@attach registerDropzone({ 
     id,
     clipRectFunction: clipRectFunction(),
-    onDrop: () => placeOnList({ parentID, rooms: roomsInThisLevel, index: idxInThisLevel })
+    onDrop: () => placeOnList({ parentID, rooms: roomsInThisLevel, index: idxInThisLevel, overrides }),
+    ignoreIf: () => isAdjacentToDragged(roomsInThisLevel, idxInThisLevel),
   })}
   onclick={e => {
     e.stopPropagation();
@@ -12,7 +13,8 @@
       modifiers: {
         onList: true,
         orderValue: computeOrderValue(idxInThisLevel, roomsInThisLevel),
-        parentID
+        parentID,
+        ...overrides
       },
       onCreate () {
         overrideOptions.set({
@@ -38,7 +40,7 @@
   import { getContext } from 'svelte'
 
   const { 
-    registerDropzone, bestDropzoneID, dropPreviewCSS,
+    registerDropzone, bestDropzoneID, dropPreviewCSS, isAdjacentToDragged,
     computeOrderValue, placeOnList
   } = getContext('drag-drop')
   const { dzRootHeight, dzSubHeight, debug, clipRectFunction, rootFontSize, subFontSize } = getContext('list-config')
@@ -50,7 +52,8 @@
     parentID = '',
     debugColor = 'red',
     extraClass = '',
-    extraStyle = ''
+    extraStyle = '',
+    overrides
   } = $props()
 
   const id = randomID()

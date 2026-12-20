@@ -6,7 +6,7 @@ import { get } from 'svelte/store'
 const User = {
   schema: z.object({
     uid: z.string(),
-    email: z.string(),
+    email: z.string().default(''),
     maxOrderValue: z.number().default(10),
 
     calendarTheme: z.string().default('mutedEarth'),
@@ -40,11 +40,8 @@ const User = {
     selectedGoogleCalendarIds: z.array(z.string()).optional() // to deprecate
   }),
 
-  async create (currentUser) {
-    const validatedUser = User.schema.parse({
-      ...currentUser,
-      email: '',
-    })
+  async create (newUser) {
+    const validatedUser = User.schema.parse(newUser)
     await setFirestoreDoc(`/users/${validatedUser.uid}`, 
       validatedUser
     )

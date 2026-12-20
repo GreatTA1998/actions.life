@@ -34,7 +34,7 @@
     if (!auth.currentUser) {
       const result = await signInAnonymously(auth)
       if (getAdditionalUserInfo(result)?.isNewUser) {
-        await User.create({ ...result.user, uid: result.user.uid, ...calendarDensity.wide })
+        await User.create({ uid: result.user.uid, ...calendarDensity.wide })
       }
     }
     await requestGoogleSignIn()

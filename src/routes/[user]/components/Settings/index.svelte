@@ -1,5 +1,4 @@
 <script>
-  import CommunityChat from '$lib/components/CommunityChat/index.svelte'
   import ModeSettings from './ModeSettings.svelte'
   import DensitySettings from './DensitySettings.svelte'
   import FontScaleSettings from './FontScaleSettings.svelte'
@@ -8,6 +7,7 @@
   import IconBrowser from '../Templates/components/IconsDisplay/IconBrowser.svelte'
   import GridlineSettings from './GridlineSettings.svelte'
   import DataExport from './DataExport/index.svelte'
+  import ConnectMcpButton from '$lib/components/ConnectMcpButton.svelte'
   import AddAccount from '$lib/features/google-calendar/AddAccount.svelte'
   import GCalDashboard from '$lib/features/google-calendar/GCalDashboard.svelte'
   import GithubButton from '$lib/components/GithubButton.svelte'
@@ -29,7 +29,6 @@
   }
 
   let statusMessage = $state('')
-
   const settingsGroup = 'shrink-0 flex flex-col gap-y-4 p-[16px] bg-[var(--navbar-bg-color)]'
 </script>
 
@@ -47,6 +46,7 @@
       </div>
       <ModeSettings />
       <FontScaleSettings />
+      <ConnectMcpButton />
     </div>
 
     <div class={settingsGroup}>
@@ -87,11 +87,6 @@
         <span class="text-sm text-[var(--success-color)]">{statusMessage}</span>
       </div>
       <DataExport onFinish={message => statusMessage = message}/>
-    </div>
-
-    <div class={settingsGroup}>
-      <h2>Community Chat</h2>
-      <CommunityChat />
     </div>
 
     <div class="flex shrink-0 items-center gap-3 p-[16px] pb-24">
