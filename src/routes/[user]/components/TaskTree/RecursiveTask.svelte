@@ -33,17 +33,17 @@
 
   let n = $derived(task.children.length)
   let layout = $derived(task.childrenLayout === 'timeline' ? timelineLayout : listLayout)
-  let siblings = $derived(layout.sort(task.children))
+  let sortedChildren = $derived(layout.sort(task.children))
   let fontSize = $derived(depth === 1 ? rootFontSize() : subFontSize())
   let overdue = $derived(!task.isDone && task.startDateISO < DateTime.now().toFormat('yyyy-MM-dd'))
   const debugColor = getRandomColor()
 
   function dzProps (i) {
     return {
-      roomsInThisLevel: siblings,
+      roomsInThisLevel: sortedChildren,
       idxInThisLevel: i,
       parentID: task.id,
-      slotFields: layout.fieldsAt(siblings, i),
+      overrides: layout.overridesAt(sortedChildren, i),
       debugColor
     }
   }
@@ -54,8 +54,8 @@
     {@attach registerDropzone({ 
       id, 
       clipRectFunction: clipRectFunction(),
-      onDrop: () => placeOnList({ parentID: task.id, rooms: siblings, index: 0, slotFields: layout.fieldsAt(siblings, 0) }),
-      ignoreIf: () => isAdjacentToDragged(siblings, 0),
+      onDrop: () => placeOnList({ parentID: task.id, rooms: sortedChildren, index: 0, overrides: layout.overridesAt(sortedChildren, 0) }),
+      ignoreIf: () => isAdjacentToDragged(sortedChildren, 0),
     })}
     onmousedown={e => startMouseDrag({ e, id: task.id })}
     ontouchstart={e => startTouchDrag({ e, id: task.id })}
@@ -144,10 +144,10 @@
 
   <div style:margin-left={indent()}>
     {#if !task.isCollapsed}
-      {#each siblings as subtask, i (subtask.id)}
+      {#each sortedChildren as subtask, i (subtask.id)}
         <Dropzone {...dzProps(i)} /> 
 
-        <div style:margin-bottom="{layout.marginBelow(siblings, i)}px">
+        <div style:margin-bottom="{layout.marginBelow(sortedChildren, i)}px">
           <RecursiveTask task={subtask} depth={depth+1} inTimeline={layout === timelineLayout} />
         </div>
       {/each}
@@ -158,7 +158,7 @@
       />
 
       {#if layout === timelineLayout}
-        <TimelineDecoration {siblings} />
+        <TimelineDecoration tasks={sortedChildren} />
       {/if}
     {/if}
   </div>

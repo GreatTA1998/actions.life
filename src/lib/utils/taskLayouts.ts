@@ -12,19 +12,19 @@ export type LayoutTask = {
 // a task at an index (none keeps its existing date), and the gap below each child.
 export type TaskLayout = {
   sort: (children: LayoutTask[]) => LayoutTask[]
-  fieldsAt: (siblings: LayoutTask[], index: number) => Partial<{ startDateISO: string, startTime: string }>
-  marginBelow: (siblings: LayoutTask[], index: number) => number
+  overridesAt: (tasks: LayoutTask[], index: number) => Partial<{ startDateISO: string, startTime: string }>
+  marginBelow: (tasks: LayoutTask[], index: number) => number
 }
 
 export const listLayout: TaskLayout = {
   sort: (children) => children,
-  fieldsAt: () => ({}),
+  overridesAt: () => ({}),
   marginBelow: () => 0
 }
 
 export const timelineLayout: TaskLayout = {
   sort: (children) => children.toSorted(chronologically),
-  fieldsAt: (siblings, index) => ({ startDateISO: dateAt(siblings, index), startTime: '' }),
+  overridesAt: (tasks, index) => ({ startDateISO: dateAt(tasks, index), startTime: '' }),
   marginBelow
 }
 
@@ -49,9 +49,9 @@ function shiftDays (iso: string, days: number) {
   return DateTime.fromISO(iso).plus({ days }).toFormat('yyyy-MM-dd')
 }
 
-function dateAt (siblings: LayoutTask[], index: number) {
-  const previous = siblings[index - 1]
-  const next = siblings[index]
+function dateAt (tasks: LayoutTask[], index: number) {
+  const previous = tasks[index - 1]
+  const next = tasks[index]
   const previousDate = previous ? previous.startDateISO : ''
   const nextDate = next ? next.startDateISO : ''
 
@@ -63,9 +63,9 @@ function dateAt (siblings: LayoutTask[], index: number) {
   return ''
 }
 
-function marginBelow (siblings: LayoutTask[], index: number) {
-  const current = siblings[index]
-  const next = siblings[index + 1]
+function marginBelow (tasks: LayoutTask[], index: number) {
+  const current = tasks[index]
+  const next = tasks[index + 1]
   if (!next || !next.startDateISO) return 0
   return Math.max(0, daysBetween(current.startDateISO, next.startDateISO)) * PIXELS_PER_DAY
 }

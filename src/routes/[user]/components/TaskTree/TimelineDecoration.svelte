@@ -2,12 +2,12 @@
   import { DateTime } from 'luxon'
   import { anchorName, daysBetween, type LayoutTask } from '$lib/utils/taskLayouts.ts'
 
-  let props: { siblings: LayoutTask[] } = $props()
+  let props: { tasks: LayoutTask[] } = $props()
 
   const todayDotDistanceFromEnds = 6
 
-  let lastDatedIndex = $derived(props.siblings.findLastIndex(task => Boolean(task.startDateISO)))
-  let datedTasks = $derived(props.siblings.slice(0, lastDatedIndex + 1))
+  let lastDatedIndex = $derived(props.tasks.findLastIndex(task => Boolean(task.startDateISO)))
+  let datedTasks = $derived(props.tasks.slice(0, lastDatedIndex + 1))
 
   let todayDotTop = $derived.by(() => {
     if (datedTasks.length === 0) return null

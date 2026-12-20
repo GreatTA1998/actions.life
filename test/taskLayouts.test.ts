@@ -8,7 +8,7 @@ const children = [dated('undated', 1, ''), dated('later', 2, '2026-12-20'), date
 describe('listLayout', () => {
   it('keeps the order, keeps the dropped date and adds no gap', () => {
     assert.deepEqual(listLayout.sort(children), children)
-    assert.deepEqual(listLayout.fieldsAt(children, 1), {})
+    assert.deepEqual(listLayout.overridesAt(children, 1), {})
     assert.equal(listLayout.marginBelow(children, 1), 0)
   })
 })
@@ -21,16 +21,16 @@ describe('timelineLayout', () => {
   })
 
   it('dates a drop one day before the next dated task, or after the last dated one', () => {
-    assert.deepEqual(timelineLayout.fieldsAt(siblings, 0), { startDateISO: '2026-12-09', startTime: '' })
-    assert.equal(timelineLayout.fieldsAt(siblings, 1).startDateISO, '2026-12-19')
-    assert.equal(timelineLayout.fieldsAt(siblings, 2).startDateISO, '')
-    assert.equal(timelineLayout.fieldsAt(siblings.slice(0, 2), 2).startDateISO, '2026-12-21')
+    assert.deepEqual(timelineLayout.overridesAt(siblings, 0), { startDateISO: '2026-12-09', startTime: '' })
+    assert.equal(timelineLayout.overridesAt(siblings, 1).startDateISO, '2026-12-19')
+    assert.equal(timelineLayout.overridesAt(siblings, 2).startDateISO, '')
+    assert.equal(timelineLayout.overridesAt(siblings.slice(0, 2), 2).startDateISO, '2026-12-21')
   })
 
   it('keeps the date when dropping between siblings on the same day or one day apart', () => {
     const sameDay = [dated('first', 1, '2026-12-10'), dated('second', 2, '2026-12-10'), dated('third', 3, '2026-12-11')]
-    assert.equal(timelineLayout.fieldsAt(sameDay, 1).startDateISO, '2026-12-10')
-    assert.equal(timelineLayout.fieldsAt(sameDay, 2).startDateISO, '2026-12-10')
+    assert.equal(timelineLayout.overridesAt(sameDay, 1).startDateISO, '2026-12-10')
+    assert.equal(timelineLayout.overridesAt(sameDay, 2).startDateISO, '2026-12-10')
   })
 
   it('spaces dated tasks by the days between them', () => {
