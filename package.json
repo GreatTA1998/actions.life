@@ -9,7 +9,7 @@
     "build": "vite build",
     "package": "vite package",
     "preview": "vite preview",
-    "lint": "oxlint src test && ! grep -rnE --include=\"*.svelte\" \"alt=(\\\"\\\"|'')\" src",
+    "lint": "oxlint src test && node scripts/warnUtilityCss.ts && ! grep -rnE --include=\"*.svelte\" \"alt=(\\\"\\\"|'')\" src",
     "check": "svelte-check --tsconfig ./jsconfig.json",
     "test": "node --test"
   },

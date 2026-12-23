@@ -1,7 +1,7 @@
 import { originDT } from './constants.js'
 import { DateTime } from 'luxon'
 import { get } from 'svelte/store'
-import { calColumnWidth, timestampsColumnWidth, pixelsPerHour } from './store.js'
+import { calColumnWidth, timeAxisWidth, pixelsPerHour } from './store.js'
 
 export function jumpToToday (node = document.getElementById('scroll-parent')) {
   const now = DateTime.now()
@@ -9,7 +9,7 @@ export function jumpToToday (node = document.getElementById('scroll-parent')) {
   const headroom = 48
 
   node.scrollTo({
-    left: todayIndex * get(calColumnWidth) - get(timestampsColumnWidth),
+    left: todayIndex * get(calColumnWidth) - get(timeAxisWidth),
     top: (now.hour + now.minute / 60) * get(pixelsPerHour) - headroom,
     behavior: 'instant'
   })

@@ -6,7 +6,7 @@
   import ParentBadge from '$lib/components/ParentBadge.svelte'
   import { googleEventsByDate, user } from '$lib/store'
   import { titleFS } from '$lib/styles/reused.module.css'
-  import { headerHeight, isCompact, calColumnWidth, timestampsColumnWidth, calHeaderClip } from './store.js'
+  import { headerHeight, isCompact, calColumnWidth, timeAxisWidth, calHeaderClip } from './store.js'
   import { getContext } from 'svelte'
   import { ui } from '$lib/lang.svelte.ts'
 
@@ -28,7 +28,7 @@
 
 <div 
   {@attach registerDropzone({
-    clipRectFunction: () => calHeaderClip($scrollCalRect(), $timestampsColumnWidth, $headerHeight),
+    clipRectFunction: () => calHeaderClip($scrollCalRect(), $timeAxisWidth, $headerHeight),
     id: dropzoneID,
     onDrop: () => {
       const rooms = $treesByDate[ISODate]?.noStartTime ?? []
@@ -66,7 +66,7 @@
           rooms: $treesByDate[ISODate].noStartTime,
           index
         })}
-        clipRectFunction={() => calHeaderClip($scrollCalRect(), $timestampsColumnWidth, $headerHeight)}
+        clipRectFunction={() => calHeaderClip($scrollCalRect(), $timeAxisWidth, $headerHeight)}
         dragOrigin="day-header"
         fontSize={titleFS}
         nameClass="font-medium"

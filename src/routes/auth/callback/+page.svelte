@@ -33,6 +33,7 @@
         User.update({ email: result.user.email }),
         GCalAccount.create(email, id, tokens)
       ])
+      cloudFunction('sendWelcomeEmail').catch(console.error)
       await unlinkDemoGoogleCalendarAccount(result.user.uid, id)
       goto(consumeAgentOauthReturn('/' + result.user.uid))
       loggedIn.set(true)

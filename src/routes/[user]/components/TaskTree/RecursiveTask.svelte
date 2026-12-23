@@ -4,11 +4,13 @@
   import SubtaskCollapseIndicator from '$lib/components/SubtaskCollapseIndicator.svelte'
   import Checkbox from '$lib/components/Checkbox.svelte'
   import DoodleIcon from '$lib/components/DoodleIcon.svelte'
-  import Timeline from './Timeline.svelte'
+  import TimelineDecoration from './TimelineDecoration.svelte'
+  import TimelineDateBadge from './TimelineDateBadge.svelte'
   import TaskMenu from './TaskMenu.svelte'
   import MslCalendarTodayOutline from 'virtual:icons/material-symbols-light/calendar-today-outline'
   import { user } from '$lib/store'
   import { getRandomColor, randomID } from '$lib/utils/core.js'
+  import { listLayout, timelineLayout, anchorName } from '$lib/utils/taskLayouts.ts'
   import { DateTime } from 'luxon'
   import { getContext } from 'svelte'
 
@@ -17,29 +19,31 @@
   const { 
     registerDropzone, 
     startMouseDrag, startTouchDrag, 
-    bestDropzoneID, dropPreviewCSS, placeOnList
+    bestDropzoneID, dropPreviewCSS, placeOnList, isAdjacentToDragged
    } = getContext('drag-drop')
   const { indent, rootFontSize, subFontSize, debug, clipRectFunction } = getContext('list-config')
 
   let {
     task,
     depth,
-    verticalTimeline,
-    infoBadge
+    inTimeline
   } = $props()
 
   const id = randomID()
 
   let n = $derived(task.children.length)
+  let layout = $derived(task.childrenLayout === 'timeline' ? timelineLayout : listLayout)
+  let sortedChildren = $derived(layout.sort(task.children))
   let fontSize = $derived(depth === 1 ? rootFontSize() : subFontSize())
   let overdue = $derived(!task.isDone && task.startDateISO < DateTime.now().toFormat('yyyy-MM-dd'))
   const debugColor = getRandomColor()
 
   function dzProps (i) {
     return {
-      roomsInThisLevel: task.children,
+      roomsInThisLevel: sortedChildren,
       idxInThisLevel: i,
       parentID: task.id,
+      overrides: layout.overridesAt(sortedChildren, i),
       debugColor
     }
   }
@@ -50,7 +54,8 @@
     {@attach registerDropzone({ 
       id, 
       clipRectFunction: clipRectFunction(),
-      onDrop: () => placeOnList({ parentID: task.id, rooms: task.children, index: 0 })
+      onDrop: () => placeOnList({ parentID: task.id, rooms: sortedChildren, index: 0, overrides: layout.overridesAt(sortedChildren, 0) }),
+      ignoreIf: () => isAdjacentToDragged(sortedChildren, 0),
     })}
     onmousedown={e => startMouseDrag({ e, id: task.id })}
     ontouchstart={e => startTouchDrag({ e, id: task.id })}
@@ -61,8 +66,7 @@
     class="flex flex-col select-none px-[var(--left-padding)] text-[#1a1a1a]"
   >
     <div class="flex items-center gap-x-1">
-      <div class="shrink-0 relative">
-        {@render verticalTimeline?.()}
+      <div class="shrink-0" style:anchor-name={inTimeline ? anchorName(task) : null}>
         
         {#if task.iconURL}
           <DoodleIcon iconTask={task} size={fontSize} scaleToFit />
@@ -98,8 +102,8 @@
         {/each}
       {/if}
         
-      {#if infoBadge}
-        {@render infoBadge()}
+      {#if inTimeline}
+        <TimelineDateBadge {task} />
       {:else if task.startDateISO}
         <div onclick={() => openTaskPopup(task)} class="flex items-center shrink-0" style:color={overdue ? 'red' : 'var(--fine-control-color)'}>
           <MslCalendarTodayOutline class="shrink-0" style="width: 0.75rem; height: 0.75rem"/>
@@ -140,26 +144,22 @@
 
   <div style:margin-left={indent()}>
     {#if !task.isCollapsed}
-      {#if task.childrenLayout === 'timeline'}
-        <Timeline children={task.children}
-          parentID={task.id}
-          {depth}
-        />
-      {:else}
-        {#each task.children as subtask, i (subtask.id)}
-          <Dropzone {...dzProps(i)} /> 
-          
-          <RecursiveTask 
-            task={subtask}
-            depth={depth+1}
-          /> 
-        {/each}
-      {/if}
+      {#each sortedChildren as subtask, i (subtask.id)}
+        <Dropzone {...dzProps(i)} /> 
+
+        <div style:margin-bottom="{layout.marginBelow(sortedChildren, i)}px">
+          <RecursiveTask task={subtask} depth={depth+1} inTimeline={layout === timelineLayout} />
+        </div>
+      {/each}
 
       <Dropzone {...dzProps(n)} 
         extraClass="ghost-negative"
         extraStyle="left: {indent()}; right: 0; z-index: {depth}" 
       />
+
+      {#if layout === timelineLayout}
+        <TimelineDecoration tasks={sortedChildren} />
+      {/if}
     {/if}
   </div>
 </div>

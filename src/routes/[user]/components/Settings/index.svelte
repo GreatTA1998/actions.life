@@ -1,5 +1,4 @@
 <script>
-  import CommunityChat from '$lib/components/CommunityChat/index.svelte'
   import ModeSettings from './ModeSettings.svelte'
   import DensitySettings from './DensitySettings.svelte'
   import FontScaleSettings from './FontScaleSettings.svelte'
@@ -8,9 +7,11 @@
   import IconBrowser from '../Templates/components/IconsDisplay/IconBrowser.svelte'
   import GridlineSettings from './GridlineSettings.svelte'
   import DataExport from './DataExport/index.svelte'
+  import ConnectMcpButton from '$lib/components/ConnectMcpButton.svelte'
   import AddAccount from '$lib/features/google-calendar/AddAccount.svelte'
   import GCalDashboard from '$lib/features/google-calendar/GCalDashboard.svelte'
   import GithubButton from '$lib/components/GithubButton.svelte'
+  import SimpleToggle from '$lib/components/SimpleToggle.svelte'
   import SegmentedSwitch from '$lib/components/SegmentedSwitch.svelte'
   import { exportBtn } from '$lib/styles/reused.module.css'
   import { signOut } from 'firebase/auth'
@@ -28,14 +29,16 @@
   }
 
   let statusMessage = $state('')
-
   const settingsGroup = 'shrink-0 flex flex-col gap-y-4 p-[16px] bg-[var(--navbar-bg-color)]'
 </script>
 
 <div class="flex h-full flex-col overflow-y-auto bg-[rgb(235,235,235)]">
   <div class="flex flex-col gap-3">
     <div class={settingsGroup}>
-      <h2>App</h2>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2>App</h2>
+        <ConnectMcpButton />
+      </div>
       <div class="flex flex-wrap items-center gap-3">
         <ColorSettings />
         <SegmentedSwitch
@@ -57,13 +60,15 @@
     </div>
 
     <div class={settingsGroup}>
-      <h2>Features</h2>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <h2>Features</h2>
         {#each NAV_FEATURES as { key, label, Icon } (key)}
-          <button onclick={() => User.update({ [key]: $user[key] === false })} class={['inline-flex items-center gap-1.5 rounded-md border border-solid border-black/5 px-3 py-1.5 text-sm font-medium', $user[key] !== false ? 'bg-white text-gray-700 core-shadow cast-shadow' : 'bg-black/5 text-gray-400']}>
-            <Icon style="font-size: 1.25rem" />
+          <SimpleToggle
+            {Icon}
             {label}
-          </button>
+            checked={$user[key] !== false}
+            onchange={event => User.update({ [key]: event.target.checked })}
+          />
         {/each}
       </div>
     </div>
@@ -84,11 +89,6 @@
         <span class="text-sm text-[var(--success-color)]">{statusMessage}</span>
       </div>
       <DataExport onFinish={message => statusMessage = message}/>
-    </div>
-
-    <div class={settingsGroup}>
-      <h2>Community Chat</h2>
-      <CommunityChat />
     </div>
 
     <div class="flex shrink-0 items-center gap-3 p-[16px] pb-24">

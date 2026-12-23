@@ -56,10 +56,9 @@
       <PopoverInputContext>
         <TaskPopupContext>
           <div style:height="100%">
-            <div class="h-full" hidden={$activeView !== 'CALENDAR'}>
+            {#if $activeView === 'CALENDAR'}
               <ListCalendar />
-            </div>
-            {#if $activeView === 'SETTINGS'}
+            {:else if $activeView === 'SETTINGS'}
               <Settings />
             {:else if $activeView === 'SCHEDULE' && $user.scheduleEnabled !== false}
               <Schedule />

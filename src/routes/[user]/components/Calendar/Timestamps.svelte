@@ -1,5 +1,5 @@
 <script>
-  import { pixelsPerHour, isCompact, timestampsColumnWidth } from './store.js'
+  import { pixelsPerHour, isCompact, timeAxisWidth } from './store.js'
   import { timestamps } from './timestamps.js'
   import { minutes } from '$lib/utils/core.js'
   
@@ -11,14 +11,14 @@
 
 <div class={['timestamps bg-[var(--cal-bg)] z-2', className]}
   {style} 
-  style:width="{$timestampsColumnWidth}px" 
+  style:width="{$timeAxisWidth}px" 
   style:border-right="1px solid var(--faint-color)"
 >
   {#each $timestamps as timestamp, i (i)}
     <div 
       class={[
         'absolute z-2 left-0 right-0 text-center',
-        'text-xs text-neutral-700 bg-[var(--cal-bg)] select-none'
+        'text-xs text-neutral-700 bg-[var(--cal-bg)] select-none whitespace-nowrap tabular-nums'
       ]} 
       style="top: {minutes(timestamp) * ($pixelsPerHour / 60)}px;"
     >

@@ -3,6 +3,7 @@
   import Slider from '$lib/components/Slider.svelte'
   import { themes } from '$lib/store/themes'
   import DemoCard from './DemoCard.svelte'
+  import ConnectMcpButton from '$lib/components/ConnectMcpButton.svelte'
 
   let { title = '' } = $props()
 </script>
@@ -44,7 +45,9 @@
 
     <div>
       <div class="export">Export data</div>
-      <p class="hint">MCP server coming soon</p>
+      <div class="mt-2">
+        <ConnectMcpButton compact />
+      </div>
     </div>
   </div>
 </DemoCard>
