@@ -35,7 +35,10 @@
 <div class="flex h-full flex-col overflow-y-auto bg-[rgb(235,235,235)]">
   <div class="flex flex-col gap-3">
     <div class={settingsGroup}>
-      <h2>App</h2>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2>App</h2>
+        <ConnectMcpButton />
+      </div>
       <div class="flex flex-wrap items-center gap-3">
         <ColorSettings />
         <SegmentedSwitch
@@ -46,7 +49,6 @@
       </div>
       <ModeSettings />
       <FontScaleSettings />
-      <ConnectMcpButton />
     </div>
 
     <div class={settingsGroup}>
