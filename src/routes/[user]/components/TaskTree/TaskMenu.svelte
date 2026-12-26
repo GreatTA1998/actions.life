@@ -40,7 +40,7 @@
         spread
         checked={task.childrenLayout === 'timeline'}
         onchange={e => Task.update({ id: task.id, kvChanges: { childrenLayout: e.target.checked ? 'timeline' : 'normal' } })}
-        label="Timeline view"
+        label="Display subtasks as timeline"
       />
 
       <div class="my-1 h-px bg-black/10"></div>
